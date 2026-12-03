@@ -108,3 +108,8 @@
 - Fond plein écran sombre sous les autres styles (le décor de la scène ne transparaît plus). Aucune animation en boucle. Polices embarquées : Caveat (plume) et Cinzel (titres gravés), licence OFL dans `fonts/`.
 - Tests FoundyTest : `s-styles.mjs` (Gardien et joueur, 1933 et 2026, clics souris réels, lisibilité, mise en page, entrées hors écran ou recouvertes, style par défaut, étiquette masquée) : tout OK. Corrigés pendant les tests : signet du livre qui cachait une ligne, objets de la malle qui débordaient, libellés du smartphone sans majuscule, contraste du fond du smartphone.
 - Note : l'erreur « reading 'classList' » vue côté joueur vient de Monk's Sound Enhancements (`updateTimestamps`), pas de ce module.
+
+## v0.5.1 (03/12/2026)
+- Le bouton « Style » se **déplace à la souris**, pour tout le monde, chacun chez soi (réglage client `boutonStyle`) ; un simple clic ouvre toujours la page des styles. Même place dans tous les styles. Sur la page des styles : lien « le remettre en bas à gauche ».
+- **Macro « Écran d'accueil »** (ouvre / ferme l'accueil, Gardien et joueurs) créée une fois par le Gardien au lancement, dans le dossier de macros « Outils de la table », avec l'icône dorée de `coc7-macros-perso` (copie de secours dans `assets/macro-accueil.svg`). Réglage monde `macroCreee` : si tu supprimes la macro, elle ne revient pas.
+- Test FoundyTest `s-style-glisser.mjs` (Gardien et joueur, souris réelle) : tout OK.

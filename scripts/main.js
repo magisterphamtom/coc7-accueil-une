@@ -448,6 +448,7 @@ class EcranUne {
         if (ev.target.closest(".cau-centre")) return EcranUne.#glisserCentre(ev);
         EcranUne.#glisserBloc(ev);
       });
+      el.addEventListener("pointerdown", (ev) => EcranUne.#glisserStyle(ev));
       el.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && EcranUne.modePerso) { ev.stopPropagation(); EcranUne.modePerso = false; return EcranUne.afficher(); } if (ev.key === "Escape" && EcranUne.modeFil) { ev.stopPropagation(); EcranUne.modeFil = false; EcranUne.filChoix = null; return EcranUne.afficher(); } if (ev.key === "Escape") { ev.stopPropagation(); EcranUne.vision ? EcranUne.fermerVision() : (EcranUne.vue !== "une" ? EcranUne.afficher("une") : EcranUne.fermer()); } });
       document.body.append(el); EcranUne.el = el;
       el.focus({ preventScroll: true });
@@ -641,11 +642,25 @@ class EcranUne {
     el.querySelector(".cau-page")?.scrollTo?.(0, 0);
   }
 
+  /** Le bouton « Style » se déplace à la souris (chacun chez soi) ; un clic sans bouger ouvre la page des styles. */
+  static styleGlisse = false;
+  static #glisserStyle(ev) {
+    const b = ev.target.closest?.(".cau-bouton-style"); const scene = EcranUne.el?.querySelector(".cau-scene");
+    if (!b || !scene || ev.button !== 0) return;
+    const k = scene.getBoundingClientRect().width / 1600 || 1; const x0 = ev.clientX, y0 = ev.clientY; const l0 = b.offsetLeft, t0 = b.offsetTop; let bouge = false;
+    const borne = (v, max) => Math.round(Math.min(Math.max(v, 0), max));
+    const vivant = () => (b.isConnected ? b : EcranUne.el?.querySelector(".cau-bouton-style") ?? b);
+    const move = (e) => { const dx = (e.clientX - x0) / k, dy = (e.clientY - y0) / k; if (!bouge && Math.hypot(dx, dy) < 6) return; bouge = true; const v = vivant(); v.classList.add("cau-glisse"); v.style.left = borne(l0 + dx, 1600 - v.offsetWidth) + "px"; v.style.top = borne(t0 + dy, 1000 - v.offsetHeight) + "px"; v.style.bottom = "auto"; };
+    const up = async (e) => { window.removeEventListener("pointermove", move); move(e); const v = vivant(); v.classList.remove("cau-glisse"); if (!bouge) return; EcranUne.styleGlisse = true; setTimeout(() => { EcranUne.styleGlisse = false; }, 0); await game.settings.set(ID, "boutonStyle", { x: parseFloat(v.style.left), y: parseFloat(v.style.top) }); };
+    window.addEventListener("pointermove", move); window.addEventListener("pointerup", up, { once: true });
+  }
+
   /* ---------------- Les autres styles d'accueil ---------------- */
 
   static #accueil(era) {
     const s = styleActif(era);
-    const bouton = `<button type="button" class="cau-bouton-style" data-cau="style" title="Changer de style d'accueil"><i class="fa-solid fa-swatchbook"></i> Style</button>`;
+    const ps = game.settings.get(ID, "boutonStyle") ?? {}; const posB = Number.isFinite(ps.x) && Number.isFinite(ps.y) ? ` style="left:${ps.x}px;top:${ps.y}px;bottom:auto"` : "";
+    const bouton = `<button type="button" class="cau-bouton-style" data-cau="style"${posB} title="Clic : changer de style d'accueil · glisser : déplacer le bouton"><i class="fa-solid fa-swatchbook"></i> Style</button>`;
     if (s === "une") return EcranUne.#une(era) + bouton;
     const E = entrees(era);
     const rendus = { livre: EcranUne.#stLivre, malle: EcranUne.#stMalle, fichier: EcranUne.#stFichier, bureau: EcranUne.#stBureau, telephone: EcranUne.#stTelephone, console: EcranUne.#stConsole };
@@ -751,7 +766,8 @@ class EcranUne {
     const mien = (game.settings.get(ID, "styles") ?? {})[era] ?? "";
     const carte = (k, action, choisi) => { const st = STYLES[era][k]; return `<button type="button" class="cau-style-carte${choisi ? " choisi" : ""}" data-cau="${action}" data-style="${k}"><i class="apercu" style="background:${st.teinte}" aria-hidden="true"></i><b>${esc(st.nom)}</b><span>${esc(st.sous)}</span>${choisi ? "<em>✓ choisi</em>" : ""}</button>`; };
     const cles = Object.keys(STYLES[era]);
-    return `<p class="cau-consigne">Ton style ne change que ton écran. Il vaut pour l'époque en cours ; l'autre époque a ses propres styles.</p>
+    const place = game.settings.get(ID, "boutonStyle") ?? {};
+    return `<p class="cau-consigne">Ton style ne change que ton écran. Le bouton « Style » se déplace en le faisant glisser${Number.isFinite(place.x) ? ` · <button type="button" class="cau-lien-style" data-cau="replacer-style">le remettre en bas à gauche</button>` : ""}.</p><p class="cau-consigne">`+ ` Il vaut pour l'époque en cours ; l'autre époque a ses propres styles.</p>
       <div class="cau-styles">${cles.map((k) => carte(k, "choisir-style", mien ? k === mien : false)).join("")}
       <button type="button" class="cau-style-carte${!mien ? " choisi" : ""}" data-cau="choisir-style" data-style=""><i class="apercu" style="background:repeating-linear-gradient(45deg,#ccc 0 6px,#eee 6px 12px)" aria-hidden="true"></i><b>Celui du Gardien</b><span>Aujourd'hui : ${esc(STYLES[era][def].nom)}</span>${!mien ? "<em>✓ choisi</em>" : ""}</button></div>
       ${game.user.isGM ? `<h3>Style par défaut des joueurs</h3><p class="cau-consigne">Pour ceux qui gardent « Celui du Gardien ».</p><div class="cau-styles">${cles.map((k) => carte(k, "style-defaut", k === def)).join("")}</div>` : ""}`;
@@ -1116,7 +1132,8 @@ class EcranUne {
     if (EcranUne.modePerso && !["mode-perso", "perso-fin", "perso-defaut", "editer-une", "mode-fil", "cacher-cp", "tout-montrer"].includes(a) && b.closest(".cau-cp, .cau-une, .cau-carte, .cau-carte-img")) return; const era = epoque(); const c = config()[era];
     const api = (id) => game.modules.get(id)?.api;
     switch (a) {
-      case "style": EcranUne.modeFil = false; EcranUne.modePerso = false; EcranUne.editionUne = false; return EcranUne.afficher("style");
+      case "style": if (EcranUne.styleGlisse) { EcranUne.styleGlisse = false; return; } EcranUne.modeFil = false; EcranUne.modePerso = false; EcranUne.editionUne = false; return EcranUne.afficher("style");
+      case "replacer-style": await game.settings.set(ID, "boutonStyle", {}); return EcranUne.afficher("style");
       case "choisir-style": { const d = foundry.utils.deepClone(game.settings.get(ID, "styles") ?? {}); if (b.dataset.style) d[era] = b.dataset.style; else delete d[era]; await game.settings.set(ID, "styles", d); return EcranUne.afficher("une"); }
       case "style-defaut": { if (!game.user.isGM) return; const all = config(); all[era].style = b.dataset.style; await game.settings.set(ID, "config", all); return EcranUne.afficher("style"); }
       case "une": return EcranUne.afficher("une");
@@ -1245,6 +1262,8 @@ Hooks.once("init", () => {
     name: "Écran d'accueil à chaque session", hint: "L'écran « À la une » s'ouvre au lancement pour les joueurs et le Gardien. Il se rouvre à tout moment par le bouton journal de la barre de gauche.",
     scope: "world", config: true, type: Boolean, default: true
   });
+  game.settings.register(ID, "boutonStyle", { scope: "client", config: false, type: Object, default: {} });
+  game.settings.register(ID, "macroCreee", { scope: "world", config: false, type: Boolean, default: false });
   game.settings.register(ID, "styles", { scope: "client", config: false, type: Object, default: {}, onChange: () => { if (EcranUne.el) EcranUne.afficher(); } });
   game.settings.register(ID, "masquees", { scope: "client", config: false, type: Object, default: {}, onChange: () => { if (EcranUne.el) EcranUne.afficher(); } });
   game.settings.register(ID, "dispo", { scope: "client", config: false, type: Object, default: {}, onChange: () => { if (EcranUne.el) { EcranUne.afficher(); } } });
@@ -1271,6 +1290,17 @@ Hooks.once("ready", async () => {
     if ((c.modern?.pointX === "55" && c.modern?.pointY === "74.7") || (c.modern?.pointX === "54.77" && c.modern?.pointY === "73.19")) { c.modern.pointX = "54.76"; c.modern.pointY = "73.19"; maj = true; }
     if (c.modern?.journal === "The Arkham Times") { c.modern.journal = "The Times"; maj = true; }
     if (maj) await game.settings.set(ID, "config", c);
+  }
+  if (game.user === game.users.activeGM && !game.settings.get(ID, "macroCreee")) {
+    try {
+      const nom = "Écran d'accueil"; const icone = game.modules.get("coc7-macros-perso")?.active ? "modules/coc7-macros-perso/icons/accueil.svg" : `modules/${ID}/assets/macro-accueil.svg`;
+      const command = `// Ouvre ou ferme l'écran d'accueil « À la une » (Gardien et joueurs)\nconst api = game.modules.get("coc7-accueil-une")?.api;\nif (!api) return ui.notifications.warn("Écran d'accueil : module « À la une » inactif.");\napi.basculer();`;
+      if (!game.macros.find((m) => m.name === nom)) {
+        const dossier = game.folders.find((f) => f.type === "Macro" && f.name === "Outils de la table") ?? await Folder.create({ name: "Outils de la table", type: "Macro", color: "#c9a24a" });
+        await Macro.create({ name: nom, type: "script", img: icone, command, folder: dossier.id, ownership: { default: CONST.DOCUMENT_OWNERSHIP_LEVELS.OBSERVER } });
+      }
+      await game.settings.set(ID, "macroCreee", true);
+    } catch (err) { console.error(`${ID} | macro de l'écran d'accueil`, err); }
   }
   const mod = game.modules.get(ID);
   if (mod) mod.api = { ouvrir: (vue) => EcranUne.ouvrir(vue), fermer: () => EcranUne.fermer(), basculer: () => EcranUne.basculer(), vision: (titre, scenes) => { EcranUne.ouvrir(); EcranUne.ouvrirVision(titre, scenes); } };
