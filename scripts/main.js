@@ -343,6 +343,81 @@ const FIL = `<svg class="cau-fil" viewBox="0 0 1600 1000" aria-hidden="true"></s
 const SILHOUETTE = `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="40" r="17"/><path d="M18 100c2-26 16-38 32-38s30 12 32 38z"/></svg>`;
 
 /* ================================================================== */
+/*  Styles de la page d'accueil (au choix de chaque joueur)           */
+/* ================================================================== */
+
+const STYLES = {
+  "1933": {
+    une: { nom: "À la une", sous: "Le tableau d'enquête : journal, carte et fil rouge", teinte: "#efe8d6" },
+    livre: { nom: "Le livre de bord du navire", sous: "Un registre ouvert, les entrées écrites à la plume", teinte: "#e7dbbb" },
+    malle: { nom: "La malle de voyage", sous: "Chaque objet de la malle ouvre sa page", teinte: "#6b3f22" },
+    fichier: { nom: "Le fichier de la bibliothèque", sous: "Les tiroirs du catalogue de la Miskatonic", teinte: "#8a5a32" }
+  },
+  modern: {
+    une: { nom: "À la une", sous: "Le tableau d'enquête : journal, carte et fil rouge", teinte: "#ffffff" },
+    bureau: { nom: "Le bureau d'ordinateur", sous: "Des dossiers, une fenêtre, des notifications", teinte: "#2c5a78" },
+    telephone: { nom: "Le smartphone", sous: "Une application par page", teinte: "#1f6feb" },
+    console: { nom: "La console de la base", sous: "La station de la mer de Ross, en liaison satellite", teinte: "#0b2230" }
+  }
+};
+
+/** Le style d'accueil de cet utilisateur pour l'époque : le sien (réglage client), sinon celui du Gardien, sinon « À la une ». */
+function styleActif(era) {
+  const ok = (s) => !!(s && STYLES[era]?.[s]);
+  const mien = (game.settings.get(ID, "styles") ?? {})[era];
+  if (ok(mien)) return mien;
+  const def = config()[era].style;
+  return ok(def) ? def : "une";
+}
+
+/** Petites icônes (traits SVG 24 × 24) par entrée de l'accueil. */
+const ICONES = {
+  fiche: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/>',
+  investigateurs: '<circle cx="9" cy="9" r="3"/><circle cx="17" cy="10" r="2.5"/><path d="M3 20c1-4 11-4 12 0M14 19c1-3 7-3 8 0"/>',
+  bascule: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/>',
+  carnet: '<path d="M6 3h11v18H6zM9 7h5M9 11h5"/>', carnets: '<path d="M6 3h11v18H6zM9 7h5M9 11h5"/>',
+  equipe: '<circle cx="9" cy="9" r="3"/><circle cx="17" cy="10" r="2.5"/><path d="M3 20c1-4 11-4 12 0M14 19c1-3 7-3 8 0"/>',
+  dramatis: '<rect x="4" y="4" width="16" height="16" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M7 18c1-3 9-3 10 0"/>',
+  cartes: '<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/>',
+  resume: '<path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/>',
+  wiki: '<circle cx="11" cy="11" r="6"/><path d="M16 16l5 5"/>',
+  theme: '<path d="M12 3l2.5 6H21l-5 4 2 7-6-4-6 4 2-7-5-4h6.5z"/>',
+  outils: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+  prepa: '<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>',
+  bureau: '<path d="M4 7h16v12H4zM9 7V4h6v3"/>'
+};
+const icone = (cle, taille = 28) => `<svg aria-hidden="true" viewBox="0 0 24 24" width="${taille}" height="${taille}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONES[cle] ?? ICONES.outils}</svg>`;
+
+/** Les entrées de l'accueil, communes à tous les styles autres que « À la une » (mêmes règles : droits, étiquettes cachées). */
+function entrees(era) {
+  const c = config()[era]; const gm = game.user.isGM; const m = era === "modern";
+  const perso = gm ? null : monPersonnage(era);
+  const cache = masquees().pourMoi;
+  const liste = [];
+  const add = (cle, titre, sous = "", info = "") => { if (!cache.has(ALIAS_FIL[cle] ?? cle)) liste.push({ cle, titre, sous, info }); };
+  if (gm) add("investigateurs", "Les investigateurs", `${personnagesEpoque(era).length} ${m ? "invités du Trust" : "membres de l'expédition"}`);
+  else if (perso) { const s = stats(perso); add("fiche", m ? "Mon dossier" : "Ma fiche", `${perso.name}${s.occ ? " — " + s.occ : ""}`, `PV ${s.pv} · SAN ${s.san} · Chance ${s.chance}`); }
+  else add("bascule", "Aucun personnage", "Le Gardien n'a pas encore réglé ton personnage pour cette époque");
+  if (gm) add("carnets", m ? "Les carnets de bord" : "Les journaux de bord", `${carnets(era).length} carnets`);
+  else {
+    const j = monCarnet(era, perso);
+    if (j) { const n = pagesNouvelles(j); add("carnet", m ? "Mon carnet de bord" : "Mon journal de bord", n ? `${n} ${n > 1 ? (m ? "nouvelles notes" : "pages nouvelles") : (m ? "nouvelle note" : "page nouvelle")}` : (m ? "à jour" : "rien de nouveau")); }
+  }
+  if (!gm) { const n = personnagesEpoque(era).filter((a) => a.id !== perso?.id).length; if (n) add("equipe", m ? "Mes coéquipiers" : "Mes compagnons d'expédition", `${n} ${m ? (n > 1 ? "personnes" : "personne") : (n > 1 ? "compagnons" : "compagnon")}`); }
+  if (c.dramatis && game.scenes.get(c.dramatis)) add("dramatis", m ? "Personnes d'intérêt" : "Dramatis personae", m ? "Qui est qui dans l'affaire" : "Les visages de l'expédition");
+  if ((c.cartes ?? []).some((id) => game.scenes.get(id))) add("cartes", m ? "Les cartes de l'enquête" : "Les cartes de l'expédition", "À voir sans changer de scène");
+  if (outilResume()) add("resume", m ? "Le récap de la dernière séance" : "La dernière séance", m ? "Ce qu'il faut retenir" : "Pour se remettre dans l'ambiance");
+  add("wiki", m ? "Tout comprendre de l'affaire" : "Tout savoir sur l'expédition", "Le wiki des joueurs");
+  if (actif(FICHES) && (gm || perso)) add("theme", m ? "Mon apparence" : "La mode de 1933", "Le thème de ma fiche");
+  const d = modulesDisponibles(); const no = d.tous.length + d.gardien.length;
+  if (no) add("outils", m ? "La boîte à outils" : "La malle à outils", `${no} modules`);
+  if (gm) { add("prepa", "Préparer la partie", "Compendiums à importer"); add("bureau", "Le bureau du Gardien", "Wiki du Gardien, réglages"); }
+  const s = perso ? stats(perso) : null;
+  return { liste, perso, s, c, m, gm, nom: perso?.name ?? game.user.name, date: (c.date ?? "").trim() || dateDuJour(era), coord: libelleCoord(c, parseFloat(c.pointX), parseFloat(c.pointY)) };
+}
+
+
+/* ================================================================== */
 /*  L'écran                                                            */
 /* ================================================================== */
 
@@ -555,15 +630,131 @@ class EcranUne {
     EcranUne.vue = vue;
     const el = EcranUne.el; if (!el) return;
     const era = epoque();
-    el.className = era === "modern" ? "cau-2026" : "cau-1933";
+    { const st = styleActif(era); el.className = (era === "modern" ? "cau-2026" : "cau-1933") + (st !== "une" ? ` cau-alt cau-alt-${st}` : ""); }
     el.style.setProperty("--cau-taille", String((Number(game.settings.get(ID, "taille")) || 80) / 100));
     const page = vue === "une" ? "" : `<div class="cau-voile" data-cau="une"></div><article class="cau-page">${await EcranUne.#page(vue, era)}</article>`;
-    el.innerHTML = `<div class="cau-scene">${EcranUne.#une(era)}${page}${EcranUne.vision ? EcranUne.#vision(era) : ""}</div>`;
+    el.innerHTML = `<div class="cau-scene">${EcranUne.#accueil(era)}${page}${EcranUne.vision ? EcranUne.#vision(era) : ""}</div>`;
     EcranUne.echelle();
     EcranUne.#placer();
     EcranUne.fil();
     EcranUne.#zoom();
     el.querySelector(".cau-page")?.scrollTo?.(0, 0);
+  }
+
+  /* ---------------- Les autres styles d'accueil ---------------- */
+
+  static #accueil(era) {
+    const s = styleActif(era);
+    const bouton = `<button type="button" class="cau-bouton-style" data-cau="style" title="Changer de style d'accueil"><i class="fa-solid fa-swatchbook"></i> Style</button>`;
+    if (s === "une") return EcranUne.#une(era) + bouton;
+    const E = entrees(era);
+    const rendus = { livre: EcranUne.#stLivre, malle: EcranUne.#stMalle, fichier: EcranUne.#stFichier, bureau: EcranUne.#stBureau, telephone: EcranUne.#stTelephone, console: EcranUne.#stConsole };
+    return `<div class="cau-st cau-st-${s}">${(rendus[s] ?? EcranUne.#stLivre)(E)}</div>${bouton}`;
+  }
+
+  /** 1933 · Le livre de bord du navire. */
+  static #stLivre(E) {
+    const gauche = ["fiche", "investigateurs", "bascule", "carnet", "carnets", "equipe", "resume", "theme"];
+    const G = E.liste.filter((e) => gauche.includes(e.cle)); const D = E.liste.filter((e) => !gauche.includes(e.cle));
+    const heures = ["06 h", "08 h", "10 h", "12 h", "14 h", "16 h", "18 h", "20 h"]; const romains = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
+    const ligne = (e, h) => `<button type="button" class="cau-lv-ligne" data-cau="${e.cle}"><i>${h}</i><span>${esc(e.titre)}${e.sous ? ` — ${esc(e.sous)}` : ""}</span>${e.info ? `<em>${esc(e.info)}</em>` : ""}</button>`;
+    return `<div class="cau-lv-livre"><div class="cau-lv-page g">
+        <div class="cau-lv-tete"><h1>Livre de bord</h1><span>${esc(E.c.campagne)}</span></div>
+        <div class="cau-lv-table"><span>Date</span><span>Position</span><span>Vent</span><span>Mer</span>
+          <b>${esc(E.date || "—")}</b><b class="rouge">${esc(E.coord)}</b><b>S-SO, force 5</b><b>agitée</b></div>
+        <p class="cau-lv-consigne">Entrées du jour — ${esc(E.nom)}, un trait de plume pour s'y rendre :</p>
+        ${G.map((e, i) => ligne(e, heures[i] ?? "")).join("")}
+      </div><div class="cau-lv-page d">
+        <h2>Consignes du commandant</h2>
+        ${D.map((e, i) => ligne(e, romains[i] ?? "")).join("")}
+        <svg class="cau-lv-rose" aria-hidden="true" viewBox="0 0 200 200"><circle cx="100" cy="100" r="88"/><circle cx="100" cy="100" r="70"/><path class="n" d="M100 8L112 100L100 192L88 100Z"/><path class="e" d="M8 100L100 88L192 100L100 112Z"/></svg>
+        <button type="button" class="cau-lv-entrer" data-cau="entrer">Monter à bord ›</button>
+      </div><i class="cau-lv-dos" aria-hidden="true"></i><i class="cau-lv-signet" aria-hidden="true"></i></div>`;
+  }
+
+  /** 1933 · La malle de voyage. */
+  static #stMalle(E) {
+    const habits = { fiche: ["passeport", "Passeport"], investigateurs: ["photo", "Les investigateurs"], bascule: ["passeport", "Passeport"], carnet: ["cuir", null], carnets: ["cuir", null], equipe: ["photo", null], dramatis: ["enveloppe", null], cartes: ["carte", null], resume: ["lettre", null], wiki: ["manuel", null], theme: ["etiquette", null], outils: ["boite", null], prepa: ["caisse", null], bureau: ["sous-main", null] };
+    const places = [[30, 26, 200, 220, -4], [255, 44, 200, 205, 3], [485, 22, 290, 190, -2], [810, 38, 230, 215, 4], [40, 290, 240, 175, 2], [315, 286, 230, 180, -3], [575, 276, 215, 185, 2], [820, 282, 240, 95, -3], [820, 396, 240, 90, 2], [335, 488, 250, 64, 1], [610, 490, 250, 64, -1]];
+    const objets = E.liste.map((e, i) => {
+      const [x, y, w, h, r] = places[i] ?? places[places.length - 1]; const [genre, titre] = habits[e.cle] ?? ["boite", null];
+      return `<button type="button" class="cau-ml-obj ${genre}${i >= 7 ? " petit" : ""}" data-cau="${e.cle}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;--r:${r}deg">${icone(e.cle, 34)}<b>${esc(titre ?? e.titre)}</b>${e.sous ? `<span>${esc(e.sous)}</span>` : ""}${e.info ? `<code>${esc(e.info)}</code>` : ""}</button>`;
+    }).join("");
+    return `<div class="cau-ml-couvercle" aria-hidden="true"><span class="e1">ARKHAM<br>Mass.</span><span class="e2">HÔTEL<br>DU PANAMA</span><span class="e3">MELBOURNE<br><small>Victoria</small></span><span class="e4">MISKATONIC<br>UNIVERSITY</span><span class="e5">BOSTON<br>→ ROSS</span></div>
+      <div class="cau-ml-caisse"><i class="cau-ml-doublure" aria-hidden="true"></i>${objets}</div>
+      <button type="button" class="cau-ml-entrer" data-cau="entrer">Fermer la malle ›</button>`;
+  }
+
+  /** 1933 · Le fichier de la bibliothèque Miskatonic. */
+  static #stFichier(E) {
+    const lettres = "ABCDEFGHIJKLM";
+    const tiroirs = E.liste.map((e, i) => `<button type="button" class="cau-fc-tiroir" data-cau="${e.cle}"><span class="plaque">${lettres[i]} — ${esc(e.titre.toUpperCase())}</span><span class="poignee"></span></button>`).join("");
+    const p = E.perso; const s = E.s;
+    const fiche = p
+      ? `<div class="cau-fc-l"><span>${esc(p.name.toUpperCase())}</span><span>MS ${esc(String(E.date).match(/\d{4}/)?.[0] ?? "1933")}</span></div><div class="cau-fc-l">${esc(s.occ || "Investigateur")}.</div><div class="cau-fc-l">${esc(E.c.campagne)}.</div><div class="cau-fc-l">PV ${s.pv} · SAN ${s.san} · Chance ${s.chance}</div>${E.liste.find((e) => e.cle === "carnet") ? `<div class="cau-fc-l rouge">→ voir aussi : journal de bord (${esc(E.liste.find((e) => e.cle === "carnet").sous)})</div>` : ""}`
+      : `<div class="cau-fc-l"><span>${esc(E.c.journal.toUpperCase())}</span><span>${esc(E.date)}</span></div><div class="cau-fc-l">${esc(E.c.une)}</div><div class="cau-fc-l">${E.gm ? "Fiche du Gardien." : "Aucun personnage pour cette époque."}</div>`;
+    return `<div class="cau-fc-meuble"><div class="cau-fc-fronton">BIBLIOTHÈQUE ORNE · UNIVERSITÉ MISKATONIC</div><div class="cau-fc-tiroirs">${tiroirs}<button type="button" class="cau-fc-tiroir sortie" data-cau="entrer"><span class="plaque">SORTIE — SALLE DE LECTURE ›</span><span class="poignee"></span></button></div></div>
+      <i class="cau-fc-dessous" aria-hidden="true"></i><div class="cau-fc-carte"><i class="marge" aria-hidden="true"></i>${fiche}<i class="trou" aria-hidden="true"></i></div>`;
+  }
+
+  /** 2026 · Le bureau d'ordinateur. */
+  static #stBureau(E) {
+    const icones = E.liste.map((e) => `<button type="button" class="cau-bu-ico ${e.cle}" data-cau="${e.cle}"><span class="dos"></span>${esc(e.titre)}</button>`).join("");
+    const p = E.perso; const s = E.s;
+    const fenetre = p
+      ? `<div class="cau-bu-profil"><img src="${esc(p.img)}" alt=""><b>${esc(p.name)}</b><span>Invitée du Hartford Heritage Trust</span></div>
+         <div class="cau-bu-corps"><h1>${esc(E.c.campagne)}</h1><p>${esc(E.c.une)}</p>
+         <div class="cau-bu-stats"><span>PV<b>${s.pv}</b></span><span>SAN<b>${s.san}</b></span><span>CHANCE<b>${s.chance}</b></span></div>
+         <button type="button" class="cau-bu-ouvrir" data-cau="fiche">Ouvrir mon dossier</button></div>`
+      : `<div class="cau-bu-profil">${SILHOUETTE}<b>${esc(E.nom)}</b><span>${E.gm ? "Gardien" : "Aucun personnage"}</span></div>
+         <div class="cau-bu-corps"><h1>${esc(E.c.campagne)}</h1><p>${esc(E.c.une)}</p>${E.gm ? `<button type="button" class="cau-bu-ouvrir" data-cau="investigateurs">Voir les investigateurs</button>` : ""}</div>`;
+    const carnet = E.liste.find((e) => e.cle === "carnet");
+    return `<div class="cau-bu-icones">${icones}</div>
+      <div class="cau-bu-fenetre"><div class="cau-bu-barre"><i></i><i></i><i></i><span>HHT · Dossiers des invités › ${esc(E.nom)}</span></div><div class="cau-bu-contenu">${fenetre}</div></div>
+      ${carnet ? `<div class="cau-bu-notif" role="status"><b>${esc(carnet.titre)}</b><p>${esc(carnet.sous)}</p></div>` : ""}
+      <div class="cau-bu-taches"><button type="button" class="cau-bu-entrer" data-cau="entrer">Se connecter à la partie ›</button><span>${esc(E.c.lieu)}${E.date ? " · " + esc(E.date) : ""}</span></div>`;
+  }
+
+  /** 2026 · Le smartphone. */
+  static #stTelephone(E) {
+    const apps = E.liste.map((e) => `<button type="button" class="cau-tel-app ${e.cle}" data-cau="${e.cle}"><span>${icone(e.cle, 30)}</span>${esc(((t) => t.charAt(0).toUpperCase() + t.slice(1))(e.titre.replace(/^(Mon|Ma|Mes|Le|La|Les|Tout) /, "")))}</button>`).join("");
+    const carnet = E.liste.find((e) => e.cle === "carnet"); const recap = E.liste.find((e) => e.cle === "resume");
+    return `<div class="cau-tel"><div class="cau-tel-ecran"><i class="encoche" aria-hidden="true"></i>
+        <div class="cau-tel-heure"><div>${esc(E.date || "")}</div><b>${esc(E.c.lieu)}</b></div>
+        ${carnet ? `<div class="cau-tel-notif"><b>${esc(carnet.titre)}</b> · ${esc(carnet.sous)}</div>` : ""}
+        ${recap ? `<div class="cau-tel-notif"><b>Récap</b> · ${esc(recap.sous)}</div>` : ""}
+        <div class="cau-tel-apps">${apps}</div>
+        <button type="button" class="cau-tel-entrer" data-cau="entrer">Glisser pour se connecter ›</button>
+      </div></div>
+      <div class="cau-tel-sms"><b>${esc(E.c.journal)}</b>${esc(E.c.une)}</div>
+      ${E.perso ? `<div class="cau-tel-perso"><img src="${esc(E.perso.img)}" alt=""><span><b>${esc(E.perso.name)}</b>PV ${E.s.pv} · SAN ${E.s.san} · Chance ${E.s.chance}</span></div>` : ""}`;
+  }
+
+  /** 2026 · La console de la base antarctique. */
+  static #stConsole(E) {
+    const tuiles = E.liste.map((e) => `<button type="button" class="cau-co-tuile" data-cau="${e.cle}">${esc(e.titre.toUpperCase())}<small>${esc(e.sous || "")}</small></button>`).join("");
+    const p = E.perso; const s = E.s;
+    const dossier = p ? `<img src="${esc(p.img)}" alt=""><div><b>${esc(p.name)}</b><span>Hartford Heritage Trust · invitée</span><span>PV ${s.pv} · SAN ${s.san} · CHANCE ${s.chance}</span></div>`
+      : `${SILHOUETTE}<div><b>${esc(E.nom)}</b><span>${E.gm ? "Gardien · accès complet" : "Aucun personnage"}</span></div>`;
+    const carnet = E.liste.find((e) => e.cle === "carnet");
+    return `<div class="cau-co"><div class="cau-co-tete"><b>${esc(E.c.campagne.toUpperCase())}</b><span>Station de la mer de Ross · liaison satellite</span><em>● EN LIGNE</em><span>${esc(E.date || "")}</span></div>
+      <div class="cau-co-pan radar"><h2>RADAR · POSITION DE L'ÉQUIPE</h2><svg aria-hidden="true" viewBox="0 0 300 300"><circle class="fond" cx="150" cy="150" r="140"/><circle cx="150" cy="150" r="95"/><circle cx="150" cy="150" r="50"/><path d="M150 10V290M10 150H290"/><path class="balai" d="M150 150L262 70A140 140 0 0 1 286 128Z"/><circle class="cible" cx="205" cy="190" r="7"/><circle class="anneau" cx="205" cy="190" r="14"/></svg><span class="coord">${esc(E.coord)}</span></div>
+      <div class="cau-co-pan centre"><h2>DOSSIER</h2><div class="cau-co-dossier">${dossier}</div><div class="cau-co-tuiles">${tuiles}</div></div>
+      <div class="cau-co-pan droite"><h2>MÉTÉO STATION</h2><div class="cau-co-l"><span>Température</span><b>−24 °C</b></div><div class="cau-co-l"><span>Vent catabatique</span><b>62 km/h</b></div><div class="cau-co-l"><span>Visibilité</span><b class="orange">faible</b></div>
+        <h2>JOURNAL DE LIAISON</h2><div class="cau-co-log">&gt; ${esc(E.c.une)}<br>${carnet ? `&gt; carnet : ${esc(carnet.sous)}<br>` : ""}&gt; signal faible au sud-est…<br><span>&gt; _</span></div></div>
+      <button type="button" class="cau-co-entrer" data-cau="entrer">ÉTABLIR LA LIAISON ›</button></div>`;
+  }
+
+  /** Page « Style d'accueil » : chacun choisit le sien ; le Gardien choisit aussi celui des joueurs. */
+  static #choixStyle(era) {
+    const actuel = styleActif(era); const def = STYLES[era][config()[era].style] ? config()[era].style : "une";
+    const mien = (game.settings.get(ID, "styles") ?? {})[era] ?? "";
+    const carte = (k, action, choisi) => { const st = STYLES[era][k]; return `<button type="button" class="cau-style-carte${choisi ? " choisi" : ""}" data-cau="${action}" data-style="${k}"><i class="apercu" style="background:${st.teinte}" aria-hidden="true"></i><b>${esc(st.nom)}</b><span>${esc(st.sous)}</span>${choisi ? "<em>✓ choisi</em>" : ""}</button>`; };
+    const cles = Object.keys(STYLES[era]);
+    return `<p class="cau-consigne">Ton style ne change que ton écran. Il vaut pour l'époque en cours ; l'autre époque a ses propres styles.</p>
+      <div class="cau-styles">${cles.map((k) => carte(k, "choisir-style", mien ? k === mien : false)).join("")}
+      <button type="button" class="cau-style-carte${!mien ? " choisi" : ""}" data-cau="choisir-style" data-style=""><i class="apercu" style="background:repeating-linear-gradient(45deg,#ccc 0 6px,#eee 6px 12px)" aria-hidden="true"></i><b>Celui du Gardien</b><span>Aujourd'hui : ${esc(STYLES[era][def].nom)}</span>${!mien ? "<em>✓ choisi</em>" : ""}</button></div>
+      ${game.user.isGM ? `<h3>Style par défaut des joueurs</h3><p class="cau-consigne">Pour ceux qui gardent « Celui du Gardien ».</p><div class="cau-styles">${cles.map((k) => carte(k, "style-defaut", k === def)).join("")}</div>` : ""}`;
   }
 
   /* ---------------- La une ---------------- */
@@ -663,6 +854,7 @@ class EcranUne {
     const m = era === "modern";
     const tete = (titre, sous) => `<header class="cau-p-tete"><button type="button" class="cau-retour" data-cau="une"><i class="fa-solid fa-arrow-left"></i> Retour à la une</button>
       <span class="cau-filet"><span>${esc(config()[era].journal)}</span><span>${m ? "Dossier" : "Supplément"}</span></span><h2>${titre}</h2>${sous ? `<p class="cau-sous">${sous}</p>` : ""}</header>`;
+    if (vue === "style") return tete("Style d'accueil", m ? "Ton écran, à ta façon" : "Ton accueil, à ta façon") + EcranUne.#choixStyle(era);
     if (vue === "wiki") return tete(m ? "Tout comprendre de l'affaire" : "Tout savoir sur l'expédition", "Le wiki, page après page") + await EcranUne.#wiki(era);
     if (vue === "bureau") return tete("Le bureau du Gardien", "Ton wiki et tes outils") + EcranUne.#outils() + await EcranUne.#wiki(era, "gardien");
     if (vue === "outils") return tete(m ? "La boîte à outils" : "La malle à outils", game.user.isGM ? "Les modules de la table, pour les joueurs et pour toi" : "Les modules que tu peux utiliser pendant la partie") + EcranUne.#modules();
@@ -917,13 +1109,16 @@ class EcranUne {
   }
 
   static async #clic(ev) {
-    if (EcranUne.modeFil && game.user.isGM && !ev.target.closest(".cau-page, .cau-edition-une, .cau-editer, .cau-voile, .cau-oeil-cp")) return EcranUne.#clicFil(ev);
+    if (EcranUne.modeFil && game.user.isGM && !ev.target.closest(".cau-page, .cau-edition-une, .cau-editer, .cau-voile, .cau-oeil-cp, .cau-bouton-style")) return EcranUne.#clicFil(ev);
     const b = ev.target.closest("[data-cau]"); if (!b) return;
     ev.preventDefault(); ev.stopPropagation();
     const a = b.dataset.cau;
     if (EcranUne.modePerso && !["mode-perso", "perso-fin", "perso-defaut", "editer-une", "mode-fil", "cacher-cp", "tout-montrer"].includes(a) && b.closest(".cau-cp, .cau-une, .cau-carte, .cau-carte-img")) return; const era = epoque(); const c = config()[era];
     const api = (id) => game.modules.get(id)?.api;
     switch (a) {
+      case "style": EcranUne.modeFil = false; EcranUne.modePerso = false; EcranUne.editionUne = false; return EcranUne.afficher("style");
+      case "choisir-style": { const d = foundry.utils.deepClone(game.settings.get(ID, "styles") ?? {}); if (b.dataset.style) d[era] = b.dataset.style; else delete d[era]; await game.settings.set(ID, "styles", d); return EcranUne.afficher("une"); }
+      case "style-defaut": { if (!game.user.isGM) return; const all = config(); all[era].style = b.dataset.style; await game.settings.set(ID, "config", all); return EcranUne.afficher("style"); }
       case "une": return EcranUne.afficher("une");
       case "entrer": return EcranUne.fermer();
       case "fiche": return EcranUne.#ouvrirActeur(monPersonnage(era));
@@ -1050,6 +1245,7 @@ Hooks.once("init", () => {
     name: "Écran d'accueil à chaque session", hint: "L'écran « À la une » s'ouvre au lancement pour les joueurs et le Gardien. Il se rouvre à tout moment par le bouton journal de la barre de gauche.",
     scope: "world", config: true, type: Boolean, default: true
   });
+  game.settings.register(ID, "styles", { scope: "client", config: false, type: Object, default: {}, onChange: () => { if (EcranUne.el) EcranUne.afficher(); } });
   game.settings.register(ID, "masquees", { scope: "client", config: false, type: Object, default: {}, onChange: () => { if (EcranUne.el) EcranUne.afficher(); } });
   game.settings.register(ID, "dispo", { scope: "client", config: false, type: Object, default: {}, onChange: () => { if (EcranUne.el) { EcranUne.afficher(); } } });
   game.settings.register(ID, "outilsJoueurs", { scope: "world", config: false, type: Array, default: null });

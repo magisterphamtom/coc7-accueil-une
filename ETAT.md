@@ -98,3 +98,13 @@
 - Limite : « Mes compagnons » n'existe que chez les joueurs, le Gardien ne peut donc pas la cacher pour eux depuis sa mise en place.
 - Test FoundyTest `s-masquer.mjs` : Gardien 5 ✅, joueur 5 ✅.
 - Correctif (28/11, signalé par Stéphane) : l'œil ne réagissait pas au vrai clic de souris — le contenu des étiquettes ne reçoit pas les clics (`pointer-events: none`) et l'œil en héritait ; `pointer-events: auto` sur l'œil. Test à la vraie souris `s-oeil-souris.mjs` (« Disposer mon écran » et « Mise en place ») : OK. Leçon : tester les clics avec `page.mouse`, pas `el.click()`, qui ignore ce genre de blocage.
+
+## v0.5.0 (03/12/2026)
+- **Styles d'accueil au choix** (demande de Stéphane, d'après les maquettes proposées sur le canevas de design : « le 1 2 3 de 1933 et le 1 2 3 de 2026 ») :
+  - 1933 : « Le livre de bord du navire » (registre ouvert, entrées à la plume, rose des vents), « La malle de voyage » (couvercle à étiquettes, chaque objet ouvre sa page), « Le fichier de la bibliothèque » (tiroirs du catalogue de la Miskatonic + fiche cartonnée du personnage) ;
+  - 2026 : « Le bureau d'ordinateur » (dossiers, fenêtre du dossier, notification du carnet, barre des tâches), « Le smartphone » (une appli par page, notifications), « La console de la base » (radar avec les coordonnées du point rouge, dossier, tuiles, météo, journal de liaison).
+- Bouton **« Style »** en bas à gauche de tous les accueils → page « Style d'accueil » : chacun choisit le sien (réglage client `styles`, par époque) ou « Celui du Gardien ». Le Gardien choisit aussi le **style par défaut des joueurs** (`config[époque].style`). Rien choisi = « À la une ».
+- Les styles reprennent les mêmes entrées que la une (fiche / investigateurs, carnet(s), compagnons, dramatis, cartes, dernière séance, wiki, thème, boîte à outils, préparer, bureau, entrer), avec les mêmes droits ; les étiquettes masquées avec l'œil disparaissent aussi des styles. Le fil rouge, la disposition et les modes œil / fil restent propres à « À la une ».
+- Fond plein écran sombre sous les autres styles (le décor de la scène ne transparaît plus). Aucune animation en boucle. Polices embarquées : Caveat (plume) et Cinzel (titres gravés), licence OFL dans `fonts/`.
+- Tests FoundyTest : `s-styles.mjs` (Gardien et joueur, 1933 et 2026, clics souris réels, lisibilité, mise en page, entrées hors écran ou recouvertes, style par défaut, étiquette masquée) : tout OK. Corrigés pendant les tests : signet du livre qui cachait une ligne, objets de la malle qui débordaient, libellés du smartphone sans majuscule, contraste du fond du smartphone.
+- Note : l'erreur « reading 'classList' » vue côté joueur vient de Monk's Sound Enhancements (`updateTimestamps`), pas de ce module.

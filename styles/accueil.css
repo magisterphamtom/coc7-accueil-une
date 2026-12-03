@@ -295,3 +295,191 @@
 #cau-ecran .cau-oeil-cp { position: absolute; right: -12px; top: -12px; z-index: 4; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: #1d1a17; color: #f1e7cf; border: 2px solid #f1e7cf; font-size: 12px; cursor: pointer; box-shadow: 0 2px 5px rgba(0, 0, 0, .5); }
 #cau-ecran .cau-oeil-cp.vu { background: var(--rouge); border-color: #fff; color: #fff; }
 #cau-ecran .cau-cp.cau-estompee .cau-oeil-cp { opacity: 1; }
+
+/* ================================================================== */
+/*  Styles d'accueil au choix (v0.5.0)                                 */
+/* ================================================================== */
+@font-face { font-family: "CAU Caveat"; src: url("../fonts/caveat-latin-500-normal.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "CAU Caveat"; src: url("../fonts/caveat-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "CAU Cinzel"; src: url("../fonts/cinzel-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+#cau-ecran .cau-st { position: absolute; inset: 0; pointer-events: none; }
+#cau-ecran .cau-st > * { pointer-events: auto; }
+#cau-ecran .cau-st button { min-height: 0; height: auto; margin: 0; line-height: normal; box-sizing: border-box; }
+#cau-ecran .cau-st button:focus-visible { outline: 3px solid #ffd54f; outline-offset: 2px; }
+#cau-ecran .cau-bouton-style { position: absolute; left: 18px; bottom: 18px; z-index: 6; display: inline-flex; align-items: center; gap: 8px; width: auto; height: 38px; min-height: 0; margin: 0; padding: 0 14px; border: 1px solid rgba(0, 0, 0, .35); border-radius: 20px; background: rgba(255, 255, 255, .88); color: #1d1a17; font: 600 15px var(--texte); cursor: pointer; pointer-events: auto; box-shadow: 0 4px 10px rgba(0, 0, 0, .35); }
+#cau-ecran .cau-bouton-style:hover { background: #fff; }
+
+/* --- Page « Style d'accueil » --- */
+#cau-ecran .cau-styles { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; margin-bottom: 18px; }
+#cau-ecran .cau-style-carte { position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 6px; height: auto; min-height: 0; margin: 0; padding: 12px 14px 14px; border: 2px solid rgba(0, 0, 0, .18); border-radius: 8px; background: rgba(255, 255, 255, .55); color: var(--encre); text-align: left; cursor: pointer; }
+#cau-ecran .cau-style-carte.choisi { border-color: var(--rouge); background: rgba(255, 255, 255, .85); }
+#cau-ecran .cau-style-carte .apercu { display: block; flex: 0 0 70px; width: 100%; height: 70px; min-height: 70px; border-radius: 5px; border: 1px solid rgba(0, 0, 0, .2); }
+#cau-ecran .cau-style-carte b { font-family: var(--titre); font-weight: 400; font-size: 19px; }
+#cau-ecran .cau-style-carte span { font-size: 14px; line-height: 1.3; color: #3a342c; }
+#cau-ecran.cau-2026 .cau-style-carte span { color: #3d4955; }
+#cau-ecran .cau-style-carte em { position: absolute; right: 12px; top: 18px; font-style: normal; font-size: 13px; font-weight: 600; background: var(--rouge); color: #fff; padding: 2px 8px; border-radius: 10px; }
+
+/* --- 1933 · Le livre de bord --- */
+#cau-ecran .cau-lv-livre { position: absolute; left: 170px; top: 90px; width: 1260px; height: 820px; border-radius: 10px; background: #3a2414; box-shadow: 0 30px 60px rgba(0, 0, 0, .6); transform: rotate(-1deg); }
+#cau-ecran .cau-lv-page { position: absolute; top: 22px; height: 776px; box-sizing: border-box; padding: 42px 46px; display: flex; flex-direction: column; gap: 12px; color: #2a2117; font-family: "CAU Garamond", serif; }
+#cau-ecran .cau-lv-page.g { left: 24px; width: 600px; border-radius: 4px 0 0 4px; background: linear-gradient(90deg, #efe6cf, #e7dbbb 92%, #cdbb8f); }
+#cau-ecran .cau-lv-page.d { left: 624px; width: 612px; border-radius: 0 4px 4px 0; background: linear-gradient(90deg, #cdbb8f, #e7dbbb 8%, #efe6cf); }
+#cau-ecran .cau-lv-tete { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; border-bottom: 2px solid #2a2117; padding-bottom: 6px; }
+#cau-ecran .cau-lv-tete h1, #cau-ecran .cau-lv-page h2 { margin: 0; border: 0; font-family: "CAU Cinzel", serif; font-weight: 600; font-size: 32px; color: #2a2117; letter-spacing: .04em; }
+#cau-ecran .cau-lv-page h2 { font-size: 24px; border-bottom: 1px solid #2a2117; padding-bottom: 4px; }
+#cau-ecran .cau-lv-tete span { font-style: italic; font-size: 16px; text-align: right; }
+#cau-ecran .cau-lv-table { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid #6b4f2a; font-size: 14px; text-align: center; }
+#cau-ecran .cau-lv-table > * { padding: 4px; border-right: 1px solid #6b4f2a; }
+#cau-ecran .cau-lv-table > :nth-child(4n) { border-right: 0; }
+#cau-ecran .cau-lv-table b { border-top: 1px solid #6b4f2a; font: 700 19px "CAU Caveat", cursive; color: #1f2f5a; }
+#cau-ecran .cau-lv-table b.rouge { color: #9b1c14; }
+#cau-ecran .cau-lv-consigne { margin: 0; font-style: italic; font-size: 16px; }
+#cau-ecran .cau-lv-ligne { display: grid; grid-template-columns: 62px 1fr; align-items: baseline; gap: 2px 12px; width: 100%; padding: 6px 4px; border: 0; border-bottom: 1px solid rgba(70, 90, 120, .35); border-radius: 0; background: none; text-align: left; cursor: pointer; font: 500 24px/1.1 "CAU Caveat", cursive; color: #1f2f5a; }
+#cau-ecran .cau-lv-ligne:hover { background: rgba(31, 47, 90, .08); }
+#cau-ecran .cau-lv-ligne i { font-style: normal; font-family: "CAU Garamond", serif; font-size: 15px; color: #6b4f2a; }
+#cau-ecran .cau-lv-ligne em { grid-column: 2; font-family: "CAU Garamond", serif; font-size: 15px; color: #4a3d30; }
+#cau-ecran .cau-lv-rose { width: 170px; height: 170px; align-self: center; margin-top: 8px; fill: none; stroke: #6b4f2a; stroke-width: 1.5; }
+#cau-ecran .cau-lv-rose .n { fill: #2a2117; stroke: none; } #cau-ecran .cau-lv-rose .e { fill: #8a6d43; stroke: none; }
+#cau-ecran .cau-lv-entrer { margin-top: auto !important; align-self: flex-end; width: auto; padding: 12px 28px; border: 2px solid #2a2117; border-radius: 0; background: #2a2117; color: #efe6cf; font: 600 20px "CAU Cinzel", serif; cursor: pointer; }
+#cau-ecran .cau-lv-dos { position: absolute; left: 620px; top: 14px; width: 8px; height: 792px; background: linear-gradient(90deg, #2a170c, #5a3a22, #2a170c); }
+#cau-ecran .cau-lv-signet { position: absolute; right: 70px; top: -6px; width: 34px; height: 74px; background: #7a1d15; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 86%, 0 100%); }
+
+/* --- 1933 · La malle de voyage --- */
+#cau-ecran .cau-ml-couvercle { position: absolute; left: 230px; top: 40px; width: 1140px; height: 330px; box-sizing: border-box; border: 6px solid #2d1a0d; border-radius: 16px 16px 4px 4px; background: linear-gradient(180deg, #6b3f22, #4a2b16); box-shadow: 0 16px 30px rgba(0, 0, 0, .55); }
+#cau-ecran .cau-ml-couvercle::before { content: ""; position: absolute; inset: 18px; border: 3px solid #c9a24a; border-radius: 8px; }
+#cau-ecran .cau-ml-couvercle span { position: absolute; display: flex; align-items: center; justify-content: center; text-align: center; font-family: "CAU Limelight", serif; color: #f6eedb; line-height: 1.05; box-shadow: 0 3px 6px rgba(0, 0, 0, .4); }
+#cau-ecran .cau-ml-couvercle .e1 { left: 70px; top: 60px; width: 150px; height: 96px; background: #7a1d15; border-radius: 50%; transform: rotate(-8deg); font-size: 22px; }
+#cau-ecran .cau-ml-couvercle .e2 { left: 270px; top: 150px; width: 200px; height: 84px; background: #1f4e5a; transform: rotate(4deg); font-size: 20px; }
+#cau-ecran .cau-ml-couvercle .e3 { left: 520px; top: 58px; width: 170px; height: 110px; background: #c9a24a; color: #2d1a0d; border-radius: 12px; transform: rotate(-3deg); font-size: 21px; flex-direction: column; }
+#cau-ecran .cau-ml-couvercle .e4 { left: 740px; top: 140px; width: 190px; height: 90px; background: #2a2a48; transform: rotate(7deg); font-size: 19px; }
+#cau-ecran .cau-ml-couvercle .e5 { left: 950px; top: 54px; width: 120px; height: 120px; background: #9b1c14; border-radius: 50%; transform: rotate(-12deg); font-size: 18px; }
+#cau-ecran .cau-ml-caisse { position: absolute; left: 230px; top: 360px; width: 1140px; height: 600px; box-sizing: border-box; border: 6px solid #2d1a0d; border-radius: 4px 4px 14px 14px; background: #3a2111; box-shadow: 0 26px 50px rgba(0, 0, 0, .6); }
+#cau-ecran .cau-ml-doublure { position: absolute; inset: 16px; border-radius: 6px; background: repeating-linear-gradient(45deg, #7a2a22 0 14px, #6b241d 14px 28px); }
+#cau-ecran .cau-ml-obj { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 10px; border: 0; border-radius: 3px; transform: rotate(var(--r, 0deg)); box-shadow: 0 8px 14px rgba(0, 0, 0, .55); font-family: "CAU Garamond", serif; text-align: center; cursor: pointer; overflow: hidden; }
+#cau-ecran .cau-ml-obj:hover { filter: brightness(1.1); }
+#cau-ecran .cau-ml-obj b { font-family: "CAU Limelight", serif; font-weight: 400; font-size: 19px; line-height: 1.1; }
+#cau-ecran .cau-ml-obj span { font-size: 15px; line-height: 1.2; }
+#cau-ecran .cau-ml-obj code { font-family: "CAU Special Elite", monospace; font-size: 13px; border: 0; background: none; color: inherit; }
+#cau-ecran .cau-ml-obj.passeport { background: #2a3a5a; color: #e9dfc4; }
+#cau-ecran .cau-ml-obj.passeport svg { color: #c9a24a; }
+#cau-ecran .cau-ml-obj.cuir { background: #5a3218; color: #f1e3c2; border-radius: 4px 10px 10px 4px; }
+#cau-ecran .cau-ml-obj.photo { background: #f3ecdc; color: #2a2117; border: 10px solid #fbf7ee; }
+#cau-ecran .cau-ml-obj.carte { background: #e2d2a6; color: #2a2117; }
+#cau-ecran .cau-ml-obj.lettre { background: #fbf7ee; color: #2a2117; }
+#cau-ecran .cau-ml-obj.enveloppe { background: #20354a; color: #f1e3c2; }
+#cau-ecran .cau-ml-obj.manuel { background: #6b1f1a; color: #f1e3c2; border-radius: 3px 12px 12px 3px; }
+#cau-ecran .cau-ml-obj.etiquette { background: #c9a24a; color: #2d1a0d; }
+#cau-ecran .cau-ml-obj.boite, #cau-ecran .cau-ml-obj.caisse { background: #3b3b3b; color: #eee; }
+#cau-ecran .cau-ml-obj.sous-main { background: #1f3b2a; color: #e9dfc4; }
+#cau-ecran .cau-ml-obj.etiquette svg, #cau-ecran .cau-ml-obj.boite svg, #cau-ecran .cau-ml-obj.caisse svg, #cau-ecran .cau-ml-obj.sous-main svg { display: none; }
+#cau-ecran .cau-ml-obj.petit { flex-direction: row; gap: 10px; }
+#cau-ecran .cau-ml-obj.petit span, #cau-ecran .cau-ml-obj.petit svg { display: none; }
+#cau-ecran .cau-ml-obj.petit b { font-size: 18px; }
+#cau-ecran .cau-ml-entrer { position: absolute; left: 290px; top: 856px; width: 250px; padding: 12px 18px; border: 0; border-radius: 0; background: #c9a24a; color: #2d1a0d; font: 400 20px "CAU Limelight", serif; cursor: pointer; box-shadow: 0 8px 16px rgba(0, 0, 0, .5); transform: rotate(-1deg); }
+
+/* --- 1933 · Le fichier de la bibliothèque --- */
+#cau-ecran .cau-fc-meuble { position: absolute; left: 120px; top: 70px; width: 720px; box-sizing: border-box; padding: 26px; border-radius: 8px; background: linear-gradient(180deg, #5a3418, #3f240f); box-shadow: 0 30px 60px rgba(0, 0, 0, .6); }
+#cau-ecran .cau-fc-fronton { margin-bottom: 16px; padding: 8px; background: #2d1a0b; border: 2px solid #b8963f; text-align: center; font: 600 19px "CAU Cinzel", serif; letter-spacing: .12em; color: #e9d38f; }
+#cau-ecran .cau-fc-tiroirs { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+#cau-ecran .cau-fc-tiroir { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; height: 112px !important; padding: 0 8px; border: 0; border-radius: 4px; background: linear-gradient(180deg, #8a5a32, #6e4424); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .18), inset 0 -4px 6px rgba(0, 0, 0, .35); cursor: pointer; }
+#cau-ecran .cau-fc-tiroir:hover { background: linear-gradient(180deg, #9b693c, #7a4c29); }
+#cau-ecran .cau-fc-tiroir.sortie { background: linear-gradient(180deg, #7a1d15, #5a140f); }
+#cau-ecran .cau-fc-tiroir .plaque { display: block; max-width: 100%; padding: 6px 10px; background: linear-gradient(180deg, #e9d38f, #b8963f); border: 1px solid #6b4f1a; font: 14px/1.2 "CAU Special Elite", monospace; color: #2a1d0c; text-align: center; }
+#cau-ecran .cau-fc-tiroir .poignee { display: block; width: 60px; height: 12px; border: 3px solid #d8bd6a; border-top: 0; border-radius: 0 0 10px 10px; }
+#cau-ecran .cau-fc-dessous { position: absolute; left: 930px; top: 200px; width: 560px; height: 340px; background: #f7f1de; transform: rotate(4deg); box-shadow: 0 14px 26px rgba(0, 0, 0, .45); }
+#cau-ecran .cau-fc-carte { position: absolute; left: 900px; top: 170px; width: 580px; min-height: 360px; box-sizing: border-box; padding: 26px 30px 44px; background: #fbf7e8 repeating-linear-gradient(180deg, transparent 0 33px, rgba(70, 110, 170, .35) 33px 34px); box-shadow: 0 18px 30px rgba(0, 0, 0, .5); transform: rotate(-2deg); font: 18px/34px "CAU Special Elite", monospace; color: #22242e; }
+#cau-ecran .cau-fc-carte .marge { position: absolute; left: 0; right: 0; top: 56px; height: 2px; background: rgba(190, 40, 40, .6); }
+#cau-ecran .cau-fc-carte .trou { position: absolute; left: 50%; bottom: 12px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: #c9c2ad; box-shadow: inset 0 2px 3px rgba(0, 0, 0, .35); }
+#cau-ecran .cau-fc-l { display: flex; justify-content: space-between; gap: 12px; }
+#cau-ecran .cau-fc-l + .cau-fc-l { margin-top: 0; }
+#cau-ecran .cau-fc-l:nth-child(3) { margin-top: 10px; }
+#cau-ecran .cau-fc-l.rouge { color: #7a1d15; }
+
+/* --- 2026 · Le bureau d'ordinateur --- */
+#cau-ecran .cau-bu-icones { position: absolute; left: 40px; top: 60px; display: grid; grid-template-columns: repeat(2, 124px); gap: 10px 14px; }
+#cau-ecran .cau-bu-ico { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 124px; padding: 10px 4px; border: 0; border-radius: 8px; background: none; color: #fff; font: 600 14px/1.2 "CAU Inter", sans-serif; text-align: center; cursor: pointer; text-shadow: 0 1px 3px rgba(0, 0, 0, .9); }
+#cau-ecran .cau-bu-ico:hover { background: rgba(255, 255, 255, .18); }
+#cau-ecran .cau-bu-ico .dos { display: block; width: 62px; height: 48px; border-radius: 4px 10px 6px 6px; background: linear-gradient(180deg, #ffd27a, #f2b544); box-shadow: 0 3px 6px rgba(0, 0, 0, .35); }
+#cau-ecran .cau-bu-ico.cartes .dos { background: linear-gradient(180deg, #8fd3c7, #3fa999); }
+#cau-ecran .cau-bu-ico.resume .dos { background: linear-gradient(180deg, #c9b8ff, #8a6fe0); }
+#cau-ecran .cau-bu-ico.wiki .dos { background: linear-gradient(180deg, #a8d0ff, #5a93df); }
+#cau-ecran .cau-bu-ico.outils .dos, #cau-ecran .cau-bu-ico.bureau .dos, #cau-ecran .cau-bu-ico.prepa .dos { background: linear-gradient(180deg, #d9d9d9, #9a9a9a); }
+#cau-ecran .cau-bu-fenetre { position: absolute; left: 380px; top: 110px; width: 820px; height: 600px; display: flex; flex-direction: column; border-radius: 12px; overflow: hidden; background: #f4f6f8; box-shadow: 0 30px 60px rgba(0, 0, 0, .5); }
+#cau-ecran .cau-bu-barre { display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: #e3e8ec; border-bottom: 1px solid #c9d2da; font: 14px "CAU Inter", sans-serif; color: #3a4652; }
+#cau-ecran .cau-bu-barre i { width: 12px; height: 12px; border-radius: 50%; background: #e2574c; } #cau-ecran .cau-bu-barre i:nth-child(2) { background: #e9b13b; } #cau-ecran .cau-bu-barre i:nth-child(3) { background: #5bb85c; }
+#cau-ecran .cau-bu-barre span { margin-left: 10px; }
+#cau-ecran .cau-bu-contenu { flex: 1; display: grid; grid-template-columns: 230px 1fr; }
+#cau-ecran .cau-bu-profil { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 24px; background: #eaeef1; border-right: 1px solid #d3dbe2; text-align: center; color: #11161c; font-family: "CAU Inter", sans-serif; }
+#cau-ecran .cau-bu-profil img, #cau-ecran .cau-bu-profil svg { width: 160px; height: 190px; object-fit: cover; object-position: top; border: 0; border-radius: 8px; background: #c9d4dd; fill: #8a9aa8; }
+#cau-ecran .cau-bu-profil b { font-size: 18px; } #cau-ecran .cau-bu-profil span { font-size: 14px; color: #44505c; }
+#cau-ecran .cau-bu-corps { display: flex; flex-direction: column; gap: 14px; padding: 26px 30px; color: #11161c; font-family: "CAU Inter", sans-serif; }
+#cau-ecran .cau-bu-corps h1 { margin: 0; border: 0; font: 800 30px "CAU Inter", sans-serif; color: #11161c; }
+#cau-ecran .cau-bu-corps p { margin: 0; font-size: 17px; line-height: 1.5; color: #33404c; }
+#cau-ecran .cau-bu-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+#cau-ecran .cau-bu-stats span { display: flex; flex-direction: column; padding: 12px; border-radius: 8px; background: #fff; border: 1px solid #d3dbe2; font: 14px "CAU Mono", monospace; color: #33404c; }
+#cau-ecran .cau-bu-stats b { font-size: 24px; color: #11161c; }
+#cau-ecran .cau-bu-ouvrir { align-self: flex-start; margin-top: auto !important; width: auto; padding: 12px 22px; border: 0; border-radius: 8px; background: #1f6feb; color: #fff; font: 600 16px "CAU Inter", sans-serif; cursor: pointer; }
+#cau-ecran .cau-bu-notif { position: absolute; right: 30px; top: 120px; width: 320px; padding: 16px; border-radius: 12px; background: rgba(20, 28, 36, .94); color: #e6eef4; font-family: "CAU Inter", sans-serif; box-shadow: 0 14px 30px rgba(0, 0, 0, .5); }
+#cau-ecran .cau-bu-notif p { margin: 6px 0 0; font-size: 14px; color: #c3d0db; }
+#cau-ecran .cau-bu-taches { position: absolute; left: 0; right: 0; bottom: 0; height: 64px; display: flex; align-items: center; gap: 14px; padding: 0 20px 0 150px; background: rgba(12, 20, 28, .88); color: #e6eef4; font: 15px "CAU Mono", monospace; }
+#cau-ecran .cau-bu-taches span { margin-left: auto; }
+#cau-ecran .cau-bu-entrer { width: auto; padding: 10px 18px; border: 0; border-radius: 8px; background: #1f6feb; color: #fff; font: 600 15px "CAU Inter", sans-serif; cursor: pointer; }
+#cau-ecran .cau-st-bureau ~ .cau-bouton-style { bottom: 13px; }
+
+/* --- 2026 · Le smartphone --- */
+#cau-ecran .cau-tel { position: absolute; left: 600px; top: 60px; width: 400px; height: 860px; box-sizing: border-box; padding: 14px; border-radius: 56px; background: #0d0f12; box-shadow: 0 30px 70px rgba(0, 0, 0, .6); }
+#cau-ecran .cau-tel-ecran { position: relative; height: 100%; box-sizing: border-box; padding: 56px 22px 22px; display: flex; flex-direction: column; gap: 14px; border-radius: 44px; overflow: hidden; background: linear-gradient(180deg, #0f2436, #1c3f5a 55%, #27516e); font-family: "CAU Inter", sans-serif; }
+#cau-ecran .cau-tel-ecran .encoche { position: absolute; left: 50%; top: 12px; width: 110px; height: 30px; margin-left: -55px; border-radius: 20px; background: #0d0f12; }
+#cau-ecran .cau-tel-heure { color: #fff; text-align: center; font-size: 15px; font-weight: 600; text-shadow: 0 1px 3px rgba(0, 0, 0, .5); }
+#cau-ecran .cau-tel-heure b { display: block; font-size: 40px; font-weight: 800; line-height: 1.1; }
+#cau-ecran .cau-tel-notif { padding: 12px 14px; border-radius: 16px; background: rgba(255, 255, 255, .88); color: #11161c; font-size: 13px; line-height: 1.35; box-shadow: 0 6px 14px rgba(0, 0, 0, .25); }
+#cau-ecran .cau-tel-apps { display: grid; grid-template-columns: repeat(4, 76px); justify-content: space-between; row-gap: 14px; }
+#cau-ecran .cau-tel-app { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 76px; padding: 0; border: 0; background: none; color: #fff; font: 600 12px/1.15 "CAU Inter", sans-serif; text-align: center; cursor: pointer; text-shadow: 0 1px 3px rgba(0, 0, 0, .8); }
+#cau-ecran .cau-tel-app span { display: flex; align-items: center; justify-content: center; width: 62px; height: 62px; border-radius: 16px; background: linear-gradient(140deg, #9aa5b1, #5d6875); box-shadow: 0 4px 10px rgba(0, 0, 0, .35); }
+#cau-ecran .cau-tel-app:hover span { filter: brightness(1.12); }
+#cau-ecran .cau-tel-app.fiche span, #cau-ecran .cau-tel-app.investigateurs span { background: linear-gradient(140deg, #5a93df, #1f6feb); }
+#cau-ecran .cau-tel-app.carnet span, #cau-ecran .cau-tel-app.carnets span { background: linear-gradient(140deg, #ffd27a, #e8932a); }
+#cau-ecran .cau-tel-app.cartes span { background: linear-gradient(140deg, #8fd3c7, #2f9a8a); }
+#cau-ecran .cau-tel-app.equipe span { background: linear-gradient(140deg, #c9b8ff, #7a5ad6); }
+#cau-ecran .cau-tel-app.dramatis span { background: linear-gradient(140deg, #ff8f8f, #d94848); }
+#cau-ecran .cau-tel-app.wiki span { background: linear-gradient(140deg, #a8d0ff, #3b78c9); }
+#cau-ecran .cau-tel-app.theme span { background: linear-gradient(140deg, #ffb4d6, #d9579a); }
+#cau-ecran .cau-tel-app.resume span { background: linear-gradient(140deg, #b6e388, #5aa02c); }
+#cau-ecran .cau-tel-entrer { margin-top: auto !important; padding: 14px; border: 0; border-radius: 18px; background: rgba(255, 255, 255, .92); color: #11161c; font: 600 16px "CAU Inter", sans-serif; cursor: pointer; }
+#cau-ecran .cau-tel-sms { position: absolute; left: 1060px; top: 300px; width: 330px; padding: 16px 18px; border-radius: 18px 18px 18px 4px; background: #fff; color: #11161c; font: 15px/1.45 "CAU Inter", sans-serif; box-shadow: 0 14px 30px rgba(0, 0, 0, .4); }
+#cau-ecran .cau-tel-sms b { display: block; font-size: 13px; color: #4a5662; margin-bottom: 4px; }
+#cau-ecran .cau-tel-perso { position: absolute; left: 200px; top: 380px; width: 320px; display: flex; gap: 12px; align-items: center; padding: 14px; border-radius: 14px; background: rgba(17, 22, 28, .9); color: #e6eef4; font: 14px/1.45 "CAU Inter", sans-serif; box-shadow: 0 14px 30px rgba(0, 0, 0, .4); }
+#cau-ecran .cau-tel-perso img { width: 64px; height: 64px; border: 0; border-radius: 50%; object-fit: cover; object-position: top; }
+#cau-ecran .cau-tel-perso b { display: block; font-size: 16px; }
+
+/* --- 2026 · La console de la base --- */
+#cau-ecran .cau-co { position: absolute; left: 80px; top: 60px; width: 1440px; height: 880px; box-sizing: border-box; padding: 22px; display: grid; grid-template-columns: 400px 1fr 360px; grid-template-rows: auto 1fr auto; gap: 16px; border: 2px solid #1d3e4c; border-radius: 14px; background: rgba(3, 10, 14, .92); box-shadow: 0 30px 60px rgba(0, 0, 0, .6); font-family: "CAU Mono", monospace; color: #e6f6fb; }
+#cau-ecran .cau-co-tete { grid-column: 1 / 4; display: flex; align-items: center; gap: 16px; padding-bottom: 12px; border-bottom: 1px solid #1d3e4c; font-size: 14px; }
+#cau-ecran .cau-co-tete b { font: 800 22px "CAU Inter", sans-serif; letter-spacing: .06em; }
+#cau-ecran .cau-co-tete span { color: #9cc3cf; } #cau-ecran .cau-co-tete em { margin-left: auto; font-style: normal; color: #6fd3ea; }
+#cau-ecran .cau-co-pan { display: flex; flex-direction: column; gap: 10px; min-height: 0; box-sizing: border-box; padding: 14px 16px; border: 1px solid #2c5566; border-radius: 8px; background: rgba(6, 18, 24, .95); overflow: hidden; }
+#cau-ecran .cau-co-pan h2 { margin: 0; border: 0; font: 600 13px "CAU Mono", monospace; letter-spacing: .14em; color: #6fd3ea; }
+#cau-ecran .cau-co-pan.radar { align-items: center; }
+#cau-ecran .cau-co-pan.radar h2 { align-self: flex-start; }
+#cau-ecran .cau-co-pan.radar svg { width: 330px; height: 330px; fill: none; stroke: #1d3e4c; }
+#cau-ecran .cau-co-pan.radar .fond { fill: #04161d; stroke: #2c5566; } #cau-ecran .cau-co-pan.radar .balai { fill: rgba(111, 211, 234, .18); stroke: none; }
+#cau-ecran .cau-co-pan.radar .cible { fill: #ff5b5b; stroke: none; } #cau-ecran .cau-co-pan.radar .anneau { stroke: #ff5b5b; }
+#cau-ecran .cau-co-pan .coord { color: #ff9a9a; font-size: 15px; }
+#cau-ecran .cau-co-dossier { display: flex; gap: 16px; align-items: center; }
+#cau-ecran .cau-co-dossier img, #cau-ecran .cau-co-dossier svg { width: 96px; height: 96px; border: 0; border-radius: 8px; object-fit: cover; object-position: top; background: #10303f; fill: #4f7a8a; }
+#cau-ecran .cau-co-dossier div { display: flex; flex-direction: column; gap: 2px; font-size: 14px; color: #9cc3cf; }
+#cau-ecran .cau-co-dossier b { font: 800 22px "CAU Inter", sans-serif; color: #e6f6fb; }
+#cau-ecran .cau-co-tuiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; overflow-y: auto; }
+#cau-ecran .cau-co-tuile { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 11px 14px; border: 1px solid #2c5566; border-radius: 8px; background: #0b2230; color: #e6f6fb; font: 600 14px "CAU Mono", monospace; text-align: left; cursor: pointer; }
+#cau-ecran .cau-co-tuile:hover { border-color: #6fd3ea; background: #10303f; }
+#cau-ecran .cau-co-tuile small { font-weight: 400; font-size: 12px; color: #9cc3cf; }
+#cau-ecran .cau-co-l { display: flex; justify-content: space-between; font-size: 15px; } #cau-ecran .cau-co-l .orange { color: #ffb35b; }
+#cau-ecran .cau-co-log { flex: 1; font-size: 13px; line-height: 1.6; color: #b9dbe6; }
+#cau-ecran .cau-co-log span { color: #6fd3ea; }
+#cau-ecran .cau-co-entrer { grid-column: 1 / 4; justify-self: end; width: auto; padding: 14px 28px; border: 0; border-radius: 8px; background: #6fd3ea; color: #03141a; font: 800 17px "CAU Inter", sans-serif; letter-spacing: .06em; cursor: pointer; }
+/* Fond plein écran des autres styles (le décor de la scène ne transparaît plus) */
+#cau-ecran.cau-alt { background: radial-gradient(ellipse at 50% 40%, rgba(40, 28, 18, .82), rgba(10, 7, 4, .94)); }
+#cau-ecran.cau-alt-fichier { background: linear-gradient(90deg, rgba(20, 12, 6, .95), rgba(52, 34, 18, .9) 50%, rgba(20, 12, 6, .95)); }
+#cau-ecran.cau-alt-bureau { background: linear-gradient(135deg, #1b3b5a, #2c5a78 45%, #3f7392); }
+#cau-ecran.cau-alt-telephone { background: radial-gradient(ellipse at 50% 45%, rgba(46, 62, 78, .9), rgba(8, 12, 16, .96)); }
+#cau-ecran.cau-alt-console { background: radial-gradient(ellipse at 50% 40%, rgba(6, 30, 40, .92), rgba(1, 6, 9, .97)); }
