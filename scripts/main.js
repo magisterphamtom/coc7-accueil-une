@@ -20,6 +20,7 @@ const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", 
 const PETITS = new Set(["de", "du", "des", "la", "le", "les", "et", "en", "à", "au", "aux", "sur"]);
 const W = 1600; const H = 1000;
 
+const SOCKET = `module.${ID}`;
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const actif = (id) => !!game.modules.get(id)?.active;
 const idDe = (ref) => (typeof ref === "string" ? ref : ref?.id ?? "").split(".").pop();
@@ -87,6 +88,13 @@ function config() {
   for (const e of ["1933", "modern"]) c[e] = { ...DEFAUTS[e], ...(c[e] ?? {}) };
   return c;
 }
+
+/** Les cartes de la vision que cet utilisateur peut voir : toutes pour le Gardien, sans celles qu'il a cachées pour les joueurs. */
+function cartesPourMoi(era) {
+  const c = config()[era]; const cachees = new Set(c.cartesCachees ?? []);
+  return (c.cartes ?? []).filter((id) => game.scenes.get(id) && (game.user.isGM || !cachees.has(id)));
+}
+const carteCachee = (era, id) => (config()[era].cartesCachees ?? []).includes(id);
 
 /** Positions des étiquettes : mes places (réglage client) par-dessus celles que le Gardien a données à tous. */
 function positions() {
@@ -405,7 +413,7 @@ function entrees(era) {
   }
   if (!gm) { const n = personnagesEpoque(era).filter((a) => a.id !== perso?.id).length; if (n) add("equipe", m ? "Mes coéquipiers" : "Mes compagnons d'expédition", `${n} ${m ? (n > 1 ? "personnes" : "personne") : (n > 1 ? "compagnons" : "compagnon")}`); }
   if (c.dramatis && game.scenes.get(c.dramatis)) add("dramatis", m ? "Personnes d'intérêt" : "Dramatis personae", m ? "Qui est qui dans l'affaire" : "Les visages de l'expédition");
-  if ((c.cartes ?? []).some((id) => game.scenes.get(id))) add("cartes", m ? "Les cartes de l'enquête" : "Les cartes de l'expédition", "À voir sans changer de scène");
+  if (cartesPourMoi(era).length) add("cartes", m ? "Les cartes de l'enquête" : "Les cartes de l'expédition", "À voir sans changer de scène");
   if (outilResume()) add("resume", m ? "Le récap de la dernière séance" : "La dernière séance", m ? "Ce qu'il faut retenir" : "Pour se remettre dans l'ambiance");
   add("wiki", m ? "Tout comprendre de l'affaire" : "Tout savoir sur l'expédition", "Le wiki des joueurs");
   if (actif(FICHES) && (gm || perso)) add("theme", m ? "Mon apparence" : "La mode de 1933", "Le thème de ma fiche");
@@ -816,8 +824,8 @@ class EcranUne {
       ? (m ? cp("dramatis", "left:1120px;top:200px;width:310px;--r:-2deg", `<b class="cau-sans">Personnes d'intérêt</b><span>Dramatis personae : qui est qui dans l'affaire — à voir sans changer de scène</span>`, "postit")
            : cp("dramatis", "left:1120px;top:200px;width:330px;--r:-1.5deg", `<b>TÉLÉGRAMME</b><span>DRAMATIS PERSONAE STOP LES VISAGES DE L'EXPÉDITION STOP À VOIR SANS QUITTER LA SALLE STOP</span>`, "telegramme"))
       : "";
-    const cartes = (c.cartes ?? []).some((id) => game.scenes.get(id))
-      ? cp("cartes", "left:590px;top:300px;width:230px;--r:-3deg", m ? `<small>Cartes</small><b>Les cartes de l'enquête</b><span>${esc(c.cartes.map((id) => joliNom(game.scenes.get(id)?.name ?? "")).filter(Boolean).slice(0, 3).join(", "))}…</span>`
+    const cartes = cartesPourMoi(era).length
+      ? cp("cartes", "left:590px;top:300px;width:230px;--r:-3deg", m ? `<small>Cartes</small><b>Les cartes de l'enquête</b><span>${esc(cartesPourMoi(era).map((id) => joliNom(game.scenes.get(id)?.name ?? "")).filter(Boolean).slice(0, 3).join(", "))}…</span>`
                                                                    : `<small>Cartographie</small><b>Les cartes de l'expédition</b><span>À voir en vision, sans quitter la salle</span>`)
       : "";
     const wiki = cp("wiki", "left:880px;top:645px;width:250px;--r:2deg", m ? `<small>Enquête</small><b>Tout comprendre de l'affaire</b><span>Le wiki des joueurs, lu sur place</span>` : `<small>Dossier</small><b>Tout savoir sur l'expédition</b><span>Le wiki des joueurs, lu sur place</span>`);
@@ -989,9 +997,9 @@ class EcranUne {
         <label>Dramatis personae : scène<select data-cau-reglage="dramatis">${opt(scenes, c.dramatis, lieu)}</select></label>
       </div>
       <h3>Les cartes (onglets de la vision)</h3>
-      <p class="cau-consigne">Coche les scènes à montrer dans la vision des cartes (${c.cartes.filter((id) => game.scenes.get(id)).length} cochée(s), en tête de liste).</p>
+      <p class="cau-consigne">Coche les scènes à montrer dans la vision des cartes (${c.cartes.filter((id) => game.scenes.get(id)).length} cochée(s), en tête de liste). L'œil décide si les joueurs la voient : <i class="fa-solid fa-eye"></i> montrée, <i class="fa-solid fa-eye-slash"></i> cachée (toi, tu la vois toujours). Les droits de la scène n'y changent rien.</p>
       <input type="search" class="cau-filtre" data-cau-filtre placeholder="Chercher une scène…" aria-label="Chercher une scène">
-      <div class="cau-cartes-liste">${[...scenes].sort((a, b) => Number(c.cartes.includes(b.id)) - Number(c.cartes.includes(a.id))).map((s) => `<label title="${esc(lieu(s))}"><input type="checkbox" data-cau-carte="${s.id}" ${c.cartes.includes(s.id) ? "checked" : ""}><span>${esc(lieu(s))}</span></label>`).join("")}</div>
+      <div class="cau-cartes-liste">${[...scenes].sort((a, b) => Number(c.cartes.includes(b.id)) - Number(c.cartes.includes(a.id))).map((s) => `<label title="${esc(lieu(s))}"><input type="checkbox" data-cau-carte="${s.id}" ${c.cartes.includes(s.id) ? "checked" : ""}><span>${esc(lieu(s))}</span><button type="button" class="cau-oeil-carte${(c.cartesCachees ?? []).includes(s.id) ? " cachee" : ""}" data-cau="carte-joueurs" data-scene="${s.id}" aria-pressed="${(c.cartesCachees ?? []).includes(s.id)}" title="${(c.cartesCachees ?? []).includes(s.id) ? "Cachée aux joueurs (clic : la montrer)" : "Montrée aux joueurs (clic : la cacher)"}"><i class="fa-solid ${(c.cartesCachees ?? []).includes(s.id) ? "fa-eye-slash" : "fa-eye"}"></i></button></label>`).join("")}</div>
       <div class="cau-actions"><button type="button" class="cau-bouton" data-cau="deviner"><i class="fa-solid fa-wand-magic-sparkles"></i> Retrouver d'après les tuiles</button><button type="button" class="cau-bouton principal" data-cau="enregistrer"><i class="fa-solid fa-floppy-disk"></i> Enregistrer</button></div><p class="cau-message"></p>`;
   }
 
@@ -1009,11 +1017,12 @@ class EcranUne {
   static #vision(era) {
     const v = EcranUne.vision; const m = era === "modern";
     const s = game.scenes.get(v.scenes[v.i]); if (!s) return "";
-    const onglets = v.scenes.length > 1 ? `<div class="cau-onglets">${v.scenes.map((id, i) => `<button type="button" data-cau="onglet" data-i="${i}" class="${i === v.i ? "on" : ""}">${esc(joliNom(game.scenes.get(id)?.navName || game.scenes.get(id)?.name))}</button>`).join("")}</div>` : "";
+    const onglets = v.scenes.length > 1 ? `<div class="cau-onglets">${v.scenes.map((id, i) => `<button type="button" data-cau="onglet" data-i="${i}" class="${i === v.i ? "on" : ""}${game.user.isGM && carteCachee(era, id) ? " cachee" : ""}">${game.user.isGM && carteCachee(era, id) ? '<i class="fa-solid fa-eye-slash" title="Cachée aux joueurs"></i> ' : ""}${esc(joliNom(game.scenes.get(id)?.navName || game.scenes.get(id)?.name))}</button>`).join("")}</div>` : "";
     return `<div class="cau-vision-voile" data-cau="fermer-vision"></div><div class="cau-vision">
       <div class="cau-vision-tete"><b>${esc(m ? v.titre.toUpperCase() : v.titre)}</b><span>${m ? "aperçu · sans changer de scène" : "vue sans quitter la salle"}</span></div>${onglets}
       <div class="cau-cadre">${EcranUne.#plateau(s)}</div>
-      <div class="cau-vision-pied"><span>Molette : zoom · glisser : déplacer · double-clic : recentrer</span>
+      <div class="cau-vision-pied"><span>Molette : zoom · glisser : déplacer · double-clic : recentrer · clic : ping${game.user.isGM ? " · Maj+clic : montrer à tous" : ""}</span>
+        ${game.user.isGM ? `<button type="button" class="cau-bouton cau-carte-joueurs${carteCachee(era, s.id) ? " cachee" : ""}" data-cau="carte-joueurs" data-scene="${s.id}" title="Clic : ${carteCachee(era, s.id) ? "la montrer" : "la cacher"} aux joueurs dans les cartes de l'accueil"><i class="fa-solid ${carteCachee(era, s.id) ? "fa-eye-slash" : "fa-eye"}"></i> ${carteCachee(era, s.id) ? "Cachée aux joueurs" : "Montrée aux joueurs"}</button>` : ""}
         ${game.user.isGM ? `<button type="button" class="cau-bouton" data-cau="amener" data-scene="${s.id}"><i class="fa-solid fa-people-arrows"></i> Amener les joueurs</button>` : ""}
         <button type="button" class="cau-bouton" data-cau="aller" data-scene="${s.id}">Aller sur la scène (pour moi seul)</button>
         <button type="button" class="cau-bouton principal" data-cau="fermer-vision">Fermer${m ? "" : " la vision"}</button></div></div>`;
@@ -1089,6 +1098,60 @@ class EcranUne {
     cadre.addEventListener("pointermove", (ev) => { if (prise) { v.x = ev.clientX - prise.x; v.y = ev.clientY - prise.y; appliquer(); } });
     cadre.addEventListener("pointerup", () => { prise = null; });
     cadre.addEventListener("dblclick", () => { v.s = 1; v.x = 0; v.y = 0; appliquer(); });
+    // Ping : un clic (sans glisser) montre l'endroit à tous ceux qui regardent cette carte ; Maj+clic (Gardien) l'ouvre chez tous les joueurs.
+    let dep = null; let att = null;
+    cadre.addEventListener("pointerdown", (ev) => { if (ev.button === 0) dep = { x: ev.clientX, y: ev.clientY, maj: ev.shiftKey }; });
+    cadre.addEventListener("pointerup", (ev) => {
+      const d = dep; dep = null;
+      if (!d || Math.hypot(ev.clientX - d.x, ev.clientY - d.y) > 6) return;
+      const sous = document.elementFromPoint(ev.clientX, ev.clientY);
+      if (sous?.closest?.(".cau-tuile.active, .cau-note, button")) return;
+      const r = pl.getBoundingClientRect();
+      const fx = (ev.clientX - r.left) / r.width; const fy = (ev.clientY - r.top) / r.height;
+      if (!(fx >= 0 && fx <= 1 && fy >= 0 && fy <= 1)) return;
+      clearTimeout(att);
+      att = setTimeout(() => EcranUne.ping(fx, fy, d.maj), 250);
+    });
+    cadre.addEventListener("dblclick", () => clearTimeout(att));
+  }
+
+  /* ---------------- Pings sur les cartes de la vision ---------------- */
+
+  static ping(fx, fy, montrer = false) {
+    const v = EcranUne.vision; const scene = v?.scenes[v.i]; if (!scene) return;
+    const data = { type: "ping", scene, fx, fy, couleur: game.user.color?.css ?? String(game.user.color ?? "#d4ac57"), nom: game.user.name, gm: game.user.isGM,
+      montrer: !!(montrer && game.user.isGM), titre: v.titre, scenes: v.scenes };
+    EcranUne.poserPing(data);
+    game.socket.emit(SOCKET, data);
+    if (data.montrer) ui.notifications.info("Carte ouverte chez tous les joueurs, avec le ping.");
+  }
+
+  static async recevoir(data) {
+    if (data?.type !== "ping") return;
+    if (data.montrer && !game.user.isGM) {
+      const era = epoque(); const scenes = (data.scenes ?? [data.scene]).filter((id) => game.scenes.get(id) && (id === data.scene || !carteCachee(era, id)));   // les cartes cachées aux joueurs restent cachées (sauf celle que le Gardien montre)
+      const i = Math.max(0, scenes.indexOf(data.scene));
+      const v = EcranUne.vision;
+      if (!EcranUne.el || !v || v.scenes[v.i] !== data.scene) {
+        if (!EcranUne.el) EcranUne.ouvrir();
+        EcranUne.vision = { titre: data.titre || "Les cartes de l'expédition", scenes: scenes.length ? scenes : [data.scene], i };
+        EcranUne.afficher();
+        await new Promise((r) => setTimeout(r, 400));
+      }
+    }
+    EcranUne.poserPing(data);
+  }
+
+  static poserPing({ scene, fx, fy, couleur, nom, gm }) {
+    const v = EcranUne.vision; if (!v || v.scenes[v.i] !== scene) return;
+    const pl = EcranUne.el?.querySelector(".cau-cadre .cau-plateau"); if (!pl) return;
+    const m = document.createElement("div");
+    m.className = `cau-ping${gm ? " gm" : ""}`;
+    m.style.left = `${(fx * 100).toFixed(3)}%`; m.style.top = `${(fy * 100).toFixed(3)}%`;
+    m.style.setProperty("--cau-ping", couleur || "#d4ac57");
+    m.innerHTML = `<i></i><i></i><b></b><span>${esc(nom)}</span>`;
+    pl.appendChild(m);
+    setTimeout(() => m.remove(), gm ? 4500 : 3000);
   }
 
   /* ---------------- Actions ---------------- */
@@ -1150,7 +1213,14 @@ class EcranUne {
       case "carnet": { const j = game.journal.get(b.querySelector("[data-id]")?.dataset.id); if (!j) return; j.sheet.render(true); await EcranUne.marquerVu(j); return EcranUne.afficher(); }
       case "journal": return game.journal.get(b.dataset.id)?.sheet.render(true);
       case "dramatis": return EcranUne.ouvrirVision("Dramatis personae", [c.dramatis]);
-      case "cartes": return EcranUne.ouvrirVision(era === "modern" ? "Cartes" : "Les cartes de l'expédition", c.cartes);
+      case "cartes": return EcranUne.ouvrirVision(era === "modern" ? "Cartes" : "Les cartes de l'expédition", cartesPourMoi(era));
+      case "carte-joueurs": {
+        if (!game.user.isGM) return;
+        if (b.closest(".cau-cartes-liste")) { const cachee = !b.classList.contains("cachee"); b.classList.toggle("cachee", cachee); b.innerHTML = `<i class="fa-solid ${cachee ? "fa-eye-slash" : "fa-eye"}"></i>`; b.title = cachee ? "Cachée aux joueurs (clic : la montrer)" : "Montrée aux joueurs (clic : la cacher)"; b.setAttribute("aria-pressed", String(cachee)); return; }
+        const all = config(); const set = new Set(all[era].cartesCachees ?? []); const id = b.dataset.scene;
+        if (set.has(id)) set.delete(id); else set.add(id);
+        all[era].cartesCachees = [...set]; await game.settings.set(ID, "config", all); return EcranUne.afficher();
+      }
       case "onglet": EcranUne.vision.i = Number(b.dataset.i); return EcranUne.afficher();
       case "tuile": return EcranUne.#tuile(b.dataset.scene, b.dataset.tuile);
       case "note": return EcranUne.#note(b.dataset.scene, b.dataset.note);
@@ -1226,6 +1296,7 @@ class EcranUne {
         const all = config(); const r = EcranUne.el;
         for (const i of r.querySelectorAll("[data-cau-reglage]")) all[era][i.dataset.cauReglage] = i.value;
         all[era].cartes = [...r.querySelectorAll("[data-cau-carte]")].filter((i) => i.checked).map((i) => i.dataset.cauCarte);
+        all[era].cartesCachees = [...r.querySelectorAll(".cau-oeil-carte.cachee")].map((o) => o.dataset.scene);
         await game.settings.set(ID, "config", all);
         ui.notifications.info("Écran d'accueil enregistré.");
         return EcranUne.afficher();
@@ -1277,6 +1348,7 @@ Hooks.once("init", () => {
 });
 
 Hooks.once("ready", async () => {
+  game.socket.on(SOCKET, (d) => { EcranUne.recevoir(d).catch((err) => console.error(`${ID} | ping`, err)); });
   if (game.user === game.users.activeGM) {
     const c = game.settings.get(ID, "config") ?? {};
     if (!c["1933"] && !c.modern) {

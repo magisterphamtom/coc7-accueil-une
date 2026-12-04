@@ -113,3 +113,11 @@
 - Le bouton « Style » se **déplace à la souris**, pour tout le monde, chacun chez soi (réglage client `boutonStyle`) ; un simple clic ouvre toujours la page des styles. Même place dans tous les styles. Sur la page des styles : lien « le remettre en bas à gauche ».
 - **Macro « Écran d'accueil »** (ouvre / ferme l'accueil, Gardien et joueurs) créée une fois par le Gardien au lancement, dans le dossier de macros « Outils de la table », avec l'icône dorée de `coc7-macros-perso` (copie de secours dans `assets/macro-accueil.svg`). Réglage monde `macroCreee` : si tu supprimes la macro, elle ne revient pas.
 - Test FoundyTest `s-style-glisser.mjs` (Gardien et joueur, souris réelle) : tout OK.
+
+## v0.5.2 (04/12/2026)
+- **Pings sur les cartes de la vision** (fait dans une autre session, trouvé sur le PC sans entrée ici) : un clic sur une carte montre l'endroit à tous ceux qui regardent la même carte ; Maj+clic (Gardien) ouvre la carte chez tous les joueurs avec le ping. Socket du module (`"socket": true`).
+
+## v0.5.3 (04/12/2026)
+- **Le Gardien choisit les cartes montrées aux joueurs** (demande de Stéphane : une scène réservée au Gardien apparaissait quand même dans « Les cartes de l'expédition »). Chaque carte cochée dans les réglages a un **œil** : montrée ou cachée aux joueurs (`config[époque].cartesCachees`), enregistré avec « Enregistrer ». Dans la vision, le Gardien voit toutes les cartes (onglet barré d'un œil pour les cachées) et un bouton « Montrée aux joueurs / Cachée aux joueurs » bascule la carte affichée tout de suite. Les droits de la scène n'interviennent pas : c'est le choix du Gardien qui compte. Par défaut, rien ne change (toutes les cartes cochées restent montrées).
+- Les joueurs : l'étiquette, les styles et la vision ne listent que les cartes montrées ; un Maj+clic du Gardien sur une carte cachée l'ouvre quand même chez eux (choix délibéré), sans les autres cartes cachées.
+- Test FoundyTest `s-cartes-joueurs.mjs` (Gardien puis joueur, souris réelle, mise en page de la liste) : tout OK.
