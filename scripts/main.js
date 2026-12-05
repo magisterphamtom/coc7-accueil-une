@@ -462,7 +462,7 @@ class EcranUne {
         if (ev.target.closest(".cau-centre")) return EcranUne.#glisserCentre(ev);
         EcranUne.#glisserBloc(ev);
       });
-      el.addEventListener("pointerdown", (ev) => EcranUne.#glisserStyle(ev));
+      el.addEventListener("pointerdown", (ev) => { EcranUne.#glisserStyle(ev); EcranUne.#glisserOnglet(ev); });
       el.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && EcranUne.modePerso) { ev.stopPropagation(); EcranUne.modePerso = false; return EcranUne.afficher(); } if (ev.key === "Escape" && EcranUne.modeFil) { ev.stopPropagation(); EcranUne.modeFil = false; EcranUne.filChoix = null; return EcranUne.afficher(); } if (ev.key === "Escape") { ev.stopPropagation(); EcranUne.vision ? EcranUne.fermerVision() : (EcranUne.vue !== "une" ? EcranUne.afficher("une") : EcranUne.fermer()); } });
       document.body.append(el); EcranUne.el = el;
       el.focus({ preventScroll: true });
@@ -658,6 +658,39 @@ class EcranUne {
 
   /** Le bouton « Style » se déplace à la souris (chacun chez soi) ; un clic sans bouger ouvre la page des styles. */
   static styleGlisse = false;
+  static ongletGlisse = false;
+
+  /** Gardien : les onglets des cartes de la vision se déplacent à la souris pour les mettre dans l'ordre voulu (enregistré pour tout le monde). */
+  static #glisserOnglet(ev) {
+    const b = ev.target.closest?.(".cau-onglets button[data-cau='onglet']");
+    if (!b || ev.button !== 0 || !game.user.isGM || !EcranUne.vision) return;
+    const barre = b.parentElement; const x0 = ev.clientX, y0 = ev.clientY; const k = (EcranUne.el.querySelector(".cau-scene")?.getBoundingClientRect().width ?? 1600) / 1600 || 1;
+    let bouge = false; let cible = null; let apres = false;
+    const nettoyer = () => barre.querySelectorAll(".cau-avant, .cau-apres").forEach((o) => o.classList.remove("cau-avant", "cau-apres"));
+    const move = (e) => {
+      if (!bouge && Math.hypot(e.clientX - x0, e.clientY - y0) < 6) return;
+      bouge = true; b.classList.add("cau-onglet-glisse"); b.style.transform = `translate(${(e.clientX - x0) / k}px, ${(e.clientY - y0) / k}px)`;
+      b.style.pointerEvents = "none"; const sous = document.elementFromPoint(e.clientX, e.clientY)?.closest?.(".cau-onglets button[data-cau='onglet']"); b.style.pointerEvents = "";
+      nettoyer(); cible = sous && sous !== b ? sous : null;
+      if (cible) { const r = cible.getBoundingClientRect(); apres = e.clientX > r.left + r.width / 2; cible.classList.add(apres ? "cau-apres" : "cau-avant"); }
+    };
+    const up = async () => {
+      window.removeEventListener("pointermove", move); nettoyer(); b.classList.remove("cau-onglet-glisse"); b.style.transform = "";
+      if (!bouge) return;
+      EcranUne.ongletGlisse = true; setTimeout(() => { EcranUne.ongletGlisse = false; }, 0);
+      if (!cible) return;
+      const v = EcranUne.vision; const ids = [...v.scenes]; const de = Number(b.dataset.i); const vers = Number(cible.dataset.i);
+      const [id] = ids.splice(de, 1); let pos = ids.indexOf(v.scenes[vers]); if (apres) pos += 1; ids.splice(pos, 0, id);
+      const courant = v.scenes[v.i]; v.scenes = ids; v.i = Math.max(0, ids.indexOf(courant));
+      // Ordre enregistré : les cartes de la vision dans le nouvel ordre, aux places qu'elles occupaient dans la liste complète
+      const era = epoque(); const all = config(); const liste = [...(all[era].cartes ?? [])];
+      const places = liste.map((x, i) => (ids.includes(x) ? i : -1)).filter((i) => i >= 0);
+      places.forEach((p, n) => { liste[p] = ids[n]; });
+      all[era].cartes = liste; await game.settings.set(ID, "config", all);
+      EcranUne.afficher();
+    };
+    window.addEventListener("pointermove", move); window.addEventListener("pointerup", up, { once: true });
+  }
   static #glisserStyle(ev) {
     const b = ev.target.closest?.(".cau-bouton-style"); const scene = EcranUne.el?.querySelector(".cau-scene");
     if (!b || !scene || ev.button !== 0) return;
@@ -1005,7 +1038,7 @@ class EcranUne {
       <h3>Les cartes (onglets de la vision)</h3>
       <p class="cau-consigne">Coche les scènes à montrer dans la vision des cartes (${c.cartes.filter((id) => game.scenes.get(id)).length} cochée(s), en tête de liste). L'œil décide si les joueurs la voient : <i class="fa-solid fa-eye"></i> montrée, <i class="fa-solid fa-eye-slash"></i> cachée (toi, tu la vois toujours). Les droits de la scène n'y changent rien.</p>
       <input type="search" class="cau-filtre" data-cau-filtre placeholder="Chercher une scène…" aria-label="Chercher une scène">
-      <div class="cau-cartes-liste">${[...scenes].sort((a, b) => Number(c.cartes.includes(b.id)) - Number(c.cartes.includes(a.id))).map((s) => `<label title="${esc(lieu(s))}"><input type="checkbox" data-cau-carte="${s.id}" ${c.cartes.includes(s.id) ? "checked" : ""}><span>${esc(lieu(s))}</span><button type="button" class="cau-oeil-carte${(c.cartesCachees ?? []).includes(s.id) ? " cachee" : ""}" data-cau="carte-joueurs" data-scene="${s.id}" aria-pressed="${(c.cartesCachees ?? []).includes(s.id)}" title="${(c.cartesCachees ?? []).includes(s.id) ? "Cachée aux joueurs (clic : la montrer)" : "Montrée aux joueurs (clic : la cacher)"}"><i class="fa-solid ${(c.cartesCachees ?? []).includes(s.id) ? "fa-eye-slash" : "fa-eye"}"></i></button></label>`).join("")}</div>
+      <div class="cau-cartes-liste">${[...scenes].sort((a, b) => { const ia = c.cartes.indexOf(a.id), ib = c.cartes.indexOf(b.id); return (ia < 0 ? 1e9 : ia) - (ib < 0 ? 1e9 : ib); }).map((s) => `<label title="${esc(lieu(s))}"><input type="checkbox" data-cau-carte="${s.id}" ${c.cartes.includes(s.id) ? "checked" : ""}><span>${esc(lieu(s))}</span><button type="button" class="cau-oeil-carte${(c.cartesCachees ?? []).includes(s.id) ? " cachee" : ""}" data-cau="carte-joueurs" data-scene="${s.id}" aria-pressed="${(c.cartesCachees ?? []).includes(s.id)}" title="${(c.cartesCachees ?? []).includes(s.id) ? "Cachée aux joueurs (clic : la montrer)" : "Montrée aux joueurs (clic : la cacher)"}"><i class="fa-solid ${(c.cartesCachees ?? []).includes(s.id) ? "fa-eye-slash" : "fa-eye"}"></i></button></label>`).join("")}</div>
       <div class="cau-actions"><button type="button" class="cau-bouton" data-cau="deviner"><i class="fa-solid fa-wand-magic-sparkles"></i> Retrouver d'après les tuiles</button><button type="button" class="cau-bouton principal" data-cau="enregistrer"><i class="fa-solid fa-floppy-disk"></i> Enregistrer</button></div><p class="cau-message"></p>`;
   }
 
@@ -1023,11 +1056,11 @@ class EcranUne {
   static #vision(era) {
     const v = EcranUne.vision; const m = era === "modern";
     const s = game.scenes.get(v.scenes[v.i]); if (!s) return "";
-    const onglets = v.scenes.length > 1 ? `<div class="cau-onglets">${v.scenes.map((id, i) => `<button type="button" data-cau="onglet" data-i="${i}" class="${i === v.i ? "on" : ""}${game.user.isGM && carteCachee(era, id) ? " cachee" : ""}">${game.user.isGM && carteCachee(era, id) ? '<i class="fa-solid fa-eye-slash" title="Cachée aux joueurs"></i> ' : ""}${esc(joliNom(game.scenes.get(id)?.navName || game.scenes.get(id)?.name))}</button>`).join("")}</div>` : "";
+    const onglets = v.scenes.length > 1 ? `<div class="cau-onglets${game.user.isGM ? " cau-ordre" : ""}"${game.user.isGM ? ' title="Glisse un onglet pour changer l\'ordre des cartes"' : ""}>${v.scenes.map((id, i) => `<button type="button" data-cau="onglet" data-i="${i}" class="${i === v.i ? "on" : ""}${game.user.isGM && carteCachee(era, id) ? " cachee" : ""}">${game.user.isGM && carteCachee(era, id) ? '<i class="fa-solid fa-eye-slash" title="Cachée aux joueurs"></i> ' : ""}${esc(joliNom(game.scenes.get(id)?.navName || game.scenes.get(id)?.name))}</button>`).join("")}</div>` : "";
     return `<div class="cau-vision-voile" data-cau="fermer-vision"></div><div class="cau-vision">
       <div class="cau-vision-tete"><b>${esc(m ? v.titre.toUpperCase() : v.titre)}</b><span>${m ? "aperçu · sans changer de scène" : "vue sans quitter la salle"}</span></div>${onglets}
       <div class="cau-cadre">${EcranUne.#plateau(s)}</div>
-      <div class="cau-vision-pied"><span>Molette : zoom · glisser : déplacer · double-clic : recentrer · clic : ping${game.user.isGM ? " · Maj+clic : montrer à tous" : ""}</span>
+      <div class="cau-vision-pied"><span>Molette : zoom · glisser : déplacer · double-clic : recentrer · clic : ping${game.user.isGM ? " · Maj+clic : montrer à tous · glisser un onglet : changer l'ordre" : ""}</span>
         ${game.user.isGM ? `<button type="button" class="cau-bouton cau-carte-joueurs${carteCachee(era, s.id) ? " cachee" : ""}" data-cau="carte-joueurs" data-scene="${s.id}" title="Clic : ${carteCachee(era, s.id) ? "la montrer" : "la cacher"} aux joueurs dans les cartes de l'accueil"><i class="fa-solid ${carteCachee(era, s.id) ? "fa-eye-slash" : "fa-eye"}"></i> ${carteCachee(era, s.id) ? "Cachée aux joueurs" : "Montrée aux joueurs"}</button>` : ""}
         ${game.user.isGM ? `<button type="button" class="cau-bouton" data-cau="amener" data-scene="${s.id}"><i class="fa-solid fa-people-arrows"></i> Amener les joueurs</button>` : ""}
         <button type="button" class="cau-bouton" data-cau="aller" data-scene="${s.id}">Aller sur la scène (pour moi seul)</button>
@@ -1227,7 +1260,7 @@ class EcranUne {
         if (set.has(id)) set.delete(id); else set.add(id);
         all[era].cartesCachees = [...set]; await game.settings.set(ID, "config", all); return EcranUne.afficher();
       }
-      case "onglet": EcranUne.vision.i = Number(b.dataset.i); return EcranUne.afficher();
+      case "onglet": if (EcranUne.ongletGlisse) { EcranUne.ongletGlisse = false; return; } EcranUne.vision.i = Number(b.dataset.i); return EcranUne.afficher();
       case "tuile": return EcranUne.#tuile(b.dataset.scene, b.dataset.tuile);
       case "note": return EcranUne.#note(b.dataset.scene, b.dataset.note);
       case "fermer-vision": return EcranUne.fermerVision();
@@ -1301,7 +1334,8 @@ class EcranUne {
       case "enregistrer": {
         const all = config(); const r = EcranUne.el;
         for (const i of r.querySelectorAll("[data-cau-reglage]")) all[era][i.dataset.cauReglage] = i.value;
-        all[era].cartes = [...r.querySelectorAll("[data-cau-carte]")].filter((i) => i.checked).map((i) => i.dataset.cauCarte);
+        { const coches = [...r.querySelectorAll("[data-cau-carte]")].filter((i) => i.checked).map((i) => i.dataset.cauCarte); const avant = all[era].cartes ?? [];
+          all[era].cartes = [...avant.filter((id) => coches.includes(id)), ...coches.filter((id) => !avant.includes(id))]; }   // l'ordre choisi en glissant les onglets est gardé
         all[era].cartesCachees = [...r.querySelectorAll(".cau-oeil-carte.cachee")].map((o) => o.dataset.scene);
         await game.settings.set(ID, "config", all);
         ui.notifications.info("Écran d'accueil enregistré.");

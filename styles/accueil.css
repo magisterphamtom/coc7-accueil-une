@@ -504,3 +504,8 @@
 #cau-ecran .cau-carte-joueurs.cachee { color: #a3161c; border-color: rgba(163, 22, 28, .6); }
 #cau-ecran .cau-cartes-liste label:has(input[type="checkbox"]:not(:checked)) .cau-oeil-carte { visibility: hidden; }
 #cau-ecran .cau-vision .cau-carte-joueurs.cachee { color: #ffb3ab; border-color: #e0675d; background: rgba(163, 22, 28, .35); }
+/* Onglets des cartes déplaçables par le Gardien (v0.5.5) */
+#cau-ecran .cau-onglets.cau-ordre button { cursor: grab; touch-action: none; }
+#cau-ecran .cau-onglets button.cau-onglet-glisse { position: relative; z-index: 3; opacity: .85; cursor: grabbing; box-shadow: 0 8px 16px rgba(0, 0, 0, .5); }
+#cau-ecran .cau-onglets button.cau-avant { box-shadow: inset 4px 0 0 #e8c27a; }
+#cau-ecran .cau-onglets button.cau-apres { box-shadow: inset -4px 0 0 #e8c27a; }

@@ -126,3 +126,8 @@
 - **Régie du Gardien dans la boîte à outils** (demande de Stéphane) : section « Pour le Gardien », bouton « Ouvrir » (appelle `regie-gardien` → `api.ouvrir()`), visible seulement si le module est actif, jamais pour les joueurs. La régie s'ouvre par-dessus l'accueil.
 - Test FoundyTest `s-outils-regie.mjs` (Gardien : présent, clic souris ouvre la régie ; joueur : absent) : tout OK.
 - Ajoutés aussi dans la section Gardien de la boîte à outils : **Séance de spiritisme** (ouvre le panneau) et **Tables de critiques** (fenêtre de tirage sans jet).
+
+## v0.5.5 (05/12/2026)
+- **Le Gardien range les onglets des cartes** (demande de Stéphane) : dans la vision « Les cartes de l'expédition », il fait glisser un onglet à la souris (repère doré avant / après l'onglet visé) ; l'ordre est enregistré dans `config[époque].cartes` et vaut pour tout le monde. Un simple clic choisit toujours la carte ; la carte affichée reste la même après un déplacement. Les joueurs ne peuvent pas glisser. L'aide en bas de la vision le rappelle au Gardien.
+- Les réglages gardent cet ordre : les cartes cochées s'affichent en tête dans l'ordre choisi, et « Enregistrer » ne le défait plus (les nouvelles cartes cochées vont à la fin).
+- Test FoundyTest `s-ordre-cartes.mjs` (Gardien : glisser, ordre enregistré, clic simple, Enregistrer ; joueur : ne peut pas glisser) : tout OK.
