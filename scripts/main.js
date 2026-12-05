@@ -236,6 +236,7 @@ const MODULES = [
   { id: "critiques-du-mythe", qui: "tous", icone: "fa-burst", nom: "Critiques du Mythe", desc: "Voir l'effet d'une réussite critique (il se joue tout seul pendant la partie).", fn: "critique", fermer: true },
   { id: "coc7-ecran-accueil", qui: "tous", icone: "fa-compass", nom: "Écran d'accueil (navigation)", desc: "L'autre accueil, celui des pages de navigation.", outil: "cea-accueil", fermer: true },
   // Pour le Gardien
+  { id: "regie-gardien", qui: "gardien", icone: "fa-clapperboard", nom: "Régie du Gardien", desc: "Le conducteur de séance et les fils des investigateurs (détachable sur un autre écran).", fn: "regie" },
   { id: "coc7-bascule-epoque", qui: "gardien", icone: "fa-hourglass-half", nom: "Bascule d'époque", desc: "Passer la table de 1933 à 2026, régler les personnages de chaque époque.", outil: "basculeEpoque" },
   { id: "distribution-aides-de-jeu", qui: "gardien", icone: "fa-envelope-open-text", nom: "Remettre une aide de jeu", desc: "Donner une aide de jeu aux joueurs (rangée dans leur carnet).", outil: "distributionAides" },
   { id: "conversations-pnj", qui: "gardien", icone: "fa-comments", nom: "Conversations – portraits des PNJ", desc: "Afficher les portraits des PNJ qui parlent.", outil: "conversationsPnj" },
@@ -304,6 +305,7 @@ async function lancerModule(i) {
       case "fichesPanneau": { const T = game.settings.menus.get("fiches-en-ligne.panel")?.type; return T ? new T().render(true) : null; }
       case "theme": return EcranUne.afficher("theme");
       case "critique": return game.modules.get(m.id).api.tester("critical");
+      case "regie": return game.modules.get("regie-gardien").api.ouvrir();
     }
   } catch (err) { console.error(`${ID} | ${m.nom}`, err); ui.notifications.warn(`« ${m.nom} » n'a pas pu s'ouvrir.`); }
 }
