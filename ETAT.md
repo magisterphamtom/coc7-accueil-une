@@ -125,3 +125,4 @@
 ## v0.5.4 (05/12/2026)
 - **Régie du Gardien dans la boîte à outils** (demande de Stéphane) : section « Pour le Gardien », bouton « Ouvrir » (appelle `regie-gardien` → `api.ouvrir()`), visible seulement si le module est actif, jamais pour les joueurs. La régie s'ouvre par-dessus l'accueil.
 - Test FoundyTest `s-outils-regie.mjs` (Gardien : présent, clic souris ouvre la régie ; joueur : absent) : tout OK.
+- Ajoutés aussi dans la section Gardien de la boîte à outils : **Séance de spiritisme** (ouvre le panneau) et **Tables de critiques** (fenêtre de tirage sans jet).

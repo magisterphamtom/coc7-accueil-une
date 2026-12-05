@@ -237,6 +237,8 @@ const MODULES = [
   { id: "coc7-ecran-accueil", qui: "tous", icone: "fa-compass", nom: "Écran d'accueil (navigation)", desc: "L'autre accueil, celui des pages de navigation.", outil: "cea-accueil", fermer: true },
   // Pour le Gardien
   { id: "regie-gardien", qui: "gardien", icone: "fa-clapperboard", nom: "Régie du Gardien", desc: "Le conducteur de séance et les fils des investigateurs (détachable sur un autre écran).", fn: "regie" },
+  { id: "seance-spiritisme", qui: "gardien", icone: "fa-ghost", nom: "Séance de spiritisme", desc: "Le panneau de la séance : effets, sons et cartes de médium.", fn: "spiritisme" },
+  { id: "coc7-tables-critiques", qui: "gardien", icone: "fa-star", nom: "Tables de critiques", desc: "Tirer une conséquence de réussite critique ou de maladresse, sans jet, pour l'investigateur choisi.", fn: "tablesCritiques" },
   { id: "coc7-bascule-epoque", qui: "gardien", icone: "fa-hourglass-half", nom: "Bascule d'époque", desc: "Passer la table de 1933 à 2026, régler les personnages de chaque époque.", outil: "basculeEpoque" },
   { id: "distribution-aides-de-jeu", qui: "gardien", icone: "fa-envelope-open-text", nom: "Remettre une aide de jeu", desc: "Donner une aide de jeu aux joueurs (rangée dans leur carnet).", outil: "distributionAides" },
   { id: "conversations-pnj", qui: "gardien", icone: "fa-comments", nom: "Conversations – portraits des PNJ", desc: "Afficher les portraits des PNJ qui parlent.", outil: "conversationsPnj" },
@@ -306,6 +308,8 @@ async function lancerModule(i) {
       case "theme": return EcranUne.afficher("theme");
       case "critique": return game.modules.get(m.id).api.tester("critical");
       case "regie": return game.modules.get("regie-gardien").api.ouvrir();
+      case "spiritisme": return game.modules.get("seance-spiritisme").api.ouvrir();
+      case "tablesCritiques": return game.modules.get("coc7-tables-critiques").api.tester();
     }
   } catch (err) { console.error(`${ID} | ${m.nom}`, err); ui.notifications.warn(`« ${m.nom} » n'a pas pu s'ouvrir.`); }
 }
